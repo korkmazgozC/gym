@@ -31,7 +31,6 @@ iPhone ve Android'de uygulama gibi çalışan, **internet olmadan da kullanılab
 - **İlerleme önerisi:** geçen sefer hedef tekrarların hepsini yaptıysan ağırlığı artırmayı, yapamadıysan tekrarı artırmayı önerir
 - **Akıllı koç:** takıldığın ya da gerilediğin hareketleri, az çalışan kas gruplarını ve itme/çekme dengesini bulur; hafif hafta (deload) önerir, kilo eğilimine göre kalori hedefini düzeltir, son 7 günü özetler. Tüm hesap telefonda yapılır
 - **Veri güvenliği:** her gün telefonda otomatik yedek (son 10 gün + 12 hafta), tek dokunuşla geri yükleme, veri kaybında kurtarma önerisi; Hevy ve Strong'dan CSV ile içe aktarma, Excel için CSV dışa aktarma
-- **Form kontrolü (beta):** Squat'ta kamera (ya da galeriden bir video) tekrarları sayar. Ekranı okumak gerekmez: kırmızı "geri git", sarı "yaklaş", mavi "iyi, dur" renkleri ve ses yönlendirir; geri sayımla başlar. Yandan derinlik, gövde eğimi, topuk ve yük yolu; önden diz aralığı ve sağ-sol denge ölçülür. Set bitince tekrarlar üstünde açılarla ağır çekimde izlenir; puan, yorulma eğilimi ve öneriler içeren rapor çıkar. Duruş modeli (MediaPipe Pose) telefonda çalışır, görüntü cihazdan çıkmaz, ücretsizdir.
 - **Program paylaşımı:** Antrenman programını tek bir bağlantıyla arkadaşına gönder; program bağlantının içinde taşınır, sunucu yoktur. Alan kişi önce inceler, sonra ekler.
 - **Hareket değiştirme:** makine doluysa aynı kası çalıştıran alternatiflerden birine tek dokunuşla geç
 - **Süperset:** iki hareketi art arda yap; uygulama aradaki dinlenmeyi atlar, tur bitince dinlenme başlar
@@ -132,7 +131,6 @@ python -m http.server 8765
 
 - **Videolar** (`vid/`): Goulart, [wger.de](https://wger.de) — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 12 saniyeye kısaltıldı ve 540p H.264'e dönüştürüldü.
 - **Hareket çizimleri** (`art/`): Exercise data by RepDB ([repdb.co](https://repdb.co)) — ücretsiz sürüm, uygulama içi kullanım lisansı. Bu görseller RepDB'ye aittir; bu depodan ayrı bir veri seti olarak yeniden dağıtılamaz ve yapay zekâ eğitiminde kullanılamaz. `tools/repdb.py` ile eşleştirildi.
-- **Duruş tanıma** (`vendor/mediapipe/`): [MediaPipe](https://github.com/google-ai-edge/mediapipe) Tasks Vision ve Pose Landmarker modeli (Google) — Apache 2.0.
 - **Fotoğraflar** (`img/`): [free-exercise-db](https://github.com/yuhonas/free-exercise-db) — Unlicense (kamu malı). 720 px'e küçültüldü.
 - **Besin değerleri:** [USDA FoodData Central](https://fdc.nal.usda.gov) SR Legacy — kamu malı (CC0). Türk yemekleri bu malzeme değerleriyle tariften hesaplanmıştır.
 - **Barkodlu ürün verileri:** [Open Food Facts](https://world.openfoodfacts.org) — [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Uygulama içinde çevrimiçi sorgulanır.

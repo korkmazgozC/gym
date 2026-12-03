@@ -10,7 +10,6 @@ import { icon } from './icons.js';
 import * as C from './core.js';
 import { normalize, working, groupByDay, fmtSet, setScore, bestSet, SPLITS, splitKey, scheme, schemeText, nextDay, progress, lastSession, sessionItems, sessionState, workoutRecord } from './core.js';
 import * as BK from './backup.js';
-import { FORM_EX, mountForm } from './formui.js';
 import { SPORTS, TENNIS_TYPES, SURFACES, INTENSITY, STROKES, TENNIS_PROGRAMS, ROUTINE_MOVES, ROUTINES, PFOCUS, PILATES, PILATES_BY_ID, PILATES_SESSIONS } from './sports.js';
 
 // ═════════════════════════ Yardımcılar
@@ -206,11 +205,11 @@ const switchHTML = (id, on) => `<button class="switch ${on ? 'on' : ''}" id="${i
 let cleanup = null;
 const routes = {
   today: renderToday, lib: renderLib, pick: renderPick, ex: renderEx, hist: renderHist, profile: renderProfile, new: renderNew,
-  workout: renderWorkout, summary: renderSummary, programs: renderPrograms, routine: renderRoutine, p: renderShared, form: renderForm,
+  workout: renderWorkout, summary: renderSummary, programs: renderPrograms, routine: renderRoutine, p: renderShared,
   nutrition: renderNutrition, settings: renderSettings, welcome: renderWelcome,
   credits: renderCredits, coach: renderCoach, backup: renderBackup, reminders: renderReminders, records: renderRecords, report: renderReport, recap: renderRecap, tennis: renderTennis, stroke: renderStroke, pilates: renderPilates, pmove: renderPMove, player: renderPlayer,
 };
-const TAB_OF = { form: 'lib', p: 'profile', coach: 'today', backup: 'profile', reminders: 'profile', recap: 'hist', records: 'hist', report: 'hist', credits: 'profile', workout: 'today', summary: 'today', programs: 'profile', routine: 'profile', settings: 'profile', welcome: 'today', player: 'today', stroke: 'tennis', pmove: 'pilates' };
+const TAB_OF = { p: 'profile', coach: 'today', backup: 'profile', reminders: 'profile', recap: 'hist', records: 'hist', report: 'hist', credits: 'profile', workout: 'today', summary: 'today', programs: 'profile', routine: 'profile', settings: 'profile', welcome: 'today', player: 'today', stroke: 'tennis', pmove: 'pilates' };
 function route() {
   const [name = 'today', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const fn = routes[name] || renderToday;
@@ -1026,20 +1025,6 @@ function renderShared(code) {
   $('#sh-add')?.addEventListener('click', () => apply(false));
 }
 
-// ═════════════════════════ Form kontrolü (beta): kamerayla squat analizi
-// Form kontrolü: ekran formui.js'te, ölçüm form.js'te. Burası yalnızca uygulamaya bağlar.
-function renderForm(exId) {
-  const ex = getEx(exId);
-  if (!ex || !FORM_EX.has(ex.id)) { location.replace('#/lib'); return; }
-  document.body.classList.add('bare');
-  const off = mountForm(view, ex, {
-    toast, speak: text => speak(text, { force: true }), unlockSpeech: () => unlockSpeech(true), // ekran uzaktan okunmaz: ses burada her zaman açık
-    keepAwake: on => keepAwake(on && db.settings.awake),
-    leave: () => (history.length > 1 ? history.back() : (location.hash = '#/ex/' + encodeURIComponent(ex.id))),
-    again: () => route(),
-  });
-  return () => { off(); document.body.classList.remove('bare'); };
-}
 
 function renderRoutine(id) {
   const r = db.routines.find(x => x.id === id);
@@ -2402,8 +2387,8 @@ function pickVoice() {
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice); }
 const voiceOn = () => db.settings.voice !== false && 'speechSynthesis' in window;
-function speak(text, { interrupt = true, force = false } = {}) {
-  if (!force && !voiceOn()) return false;
+function speak(text, { interrupt = true } = {}) {
+  if (!voiceOn()) return false;
   try {
     if (!trVoice) pickVoice();
     if (interrupt) speechSynthesis.cancel();
@@ -2415,7 +2400,7 @@ function speak(text, { interrupt = true, force = false } = {}) {
   } catch { return false; }
 }
 // iOS sesi ilk dokunuşla açar
-function unlockSpeech(force = false) { if (force || voiceOn()) { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch { /* yok */ } } }
+function unlockSpeech() { if (voiceOn()) { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch { /* yok */ } } }
 
 // ═════════════════════════ Kilit ekranında dinlenme sayacı (ses dosyası + Media Session)
 // Dinlenme süresi kadar sessiz bir WAV üretilir; son 3 saniyede kısa bipler, sonunda uzun bip çalar.
@@ -2975,7 +2960,6 @@ function renderEx(id) {
     </div>
     <button class="btn ex-cta" id="ex-log">${icon(inSession ? 'chev' : 'plus')} ${inSession ? 'Antrenmanda bu harekete git' : db.session ? 'Antrenmana ekle ve set gir' : 'Set kaydet'}</button>
     ${!db.session ? '<div class="faint small" style="text-align:center;margin-top:8px">Hızlı bir antrenman başlar; istediğin kadar hareket ekleyebilirsin.</div>' : ''}
-    ${FORM_EX.has(ex.id) ? `<a class="slim coach-slim" href="#/form/${encodeURIComponent(ex.id)}"><div class="ic">${icon('video')}</div><div class="grow"><b>Form kontrolü <i class="beta">beta</i></b><span>Kamera tekrarlarını saysın, formunu ölçsün; seti üstünde açılarla izle</span></div>${icon('chev', 'chev')}</a>` : ''}
     ${exNote(ex.id) ? `<div style="margin-top:14px">${noteBox(ex)}</div>` : `<div style="text-align:center;margin-top:10px"><button class="lnk small" id="ex-note-add">${icon('edit')} Not ekle</button></div>`}
     <div class="seg"><button data-t="how">Nasıl yapılır</button><button data-t="chart">İlerleme</button></div>
     <div id="pane"></div>`;
@@ -3553,7 +3537,6 @@ function renderCredits() {
       ${row('Hareket çizimleri', `${EXERCISES.filter(e => e.art).length} hareket. Exercise data by RepDB (${L('https://repdb.co', 'repdb.co')}). Ücretsiz sürüm, uygulama içi kullanım lisansı.`)}
       ${row('Egzersiz ve esneme fotoğrafları', `${L('https://github.com/yuhonas/free-exercise-db', 'free-exercise-db')} (yuhonas). Lisans: ${L('https://unlicense.org', 'Unlicense')} (kamu malı). 720 piksele küçültüldü.`)}
       ${row('Hareket çizimleri ve vücut haritası', 'Bu uygulama için çizildi (tenis vuruşları, pilates hareketleri, reformer, ön/arka vücut haritası).')}
-      ${row('Form kontrolü (duruş tanıma)', `${L('https://github.com/google-ai-edge/mediapipe', 'MediaPipe')} Pose Landmarker (Google). Lisans: ${L('https://www.apache.org/licenses/LICENSE-2.0', 'Apache 2.0')}. Model telefonda çalışır; görüntü cihazdan çıkmaz.`)}
       ${row('3D insan modeli', `${L('https://quaternius.com', 'Quaternius')} · Universal Base Characters. Lisans: ${L('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0')} (kamu malı). Hareket pozları ve kas vurguları bu uygulama için hazırlandı.`)}
       ${row('3D görüntüleme', `${L('https://threejs.org', 'three.js')} (MIT).`)}
       ${row('Yazı tipi', `${L('https://github.com/Outfitio/Outfit-Fonts', 'Outfit')} (Outfit Project Authors). Lisans: ${L('https://openfontlicense.org', 'SIL Open Font License 1.1')}.`)}

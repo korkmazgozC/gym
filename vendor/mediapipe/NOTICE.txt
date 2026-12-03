@@ -1,7 +1,0 @@
-MediaPipe Tasks Vision 1.2.3 (@mediapipe/tasks-vision) — Copyright The MediaPipe Authors. Apache License 2.0.
-https://github.com/google-ai-edge/mediapipe — https://www.apache.org/licenses/LICENSE-2.0
-Dosyalar: vision_bundle.js (pakette vision_bundle.mjs), wasm/vision_wasm_internal.{js,wasm} (npm paketinden, değiştirilmedi)
-Model: pose_landmarker_lite.task (float16, sürüm 1) — Google, Apache License 2.0
-https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
-Model: pose_landmarker_full.task (float16, sürüm 1) — Google, Apache License 2.0
-https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
