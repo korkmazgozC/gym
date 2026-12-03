@@ -31,7 +31,7 @@ iPhone ve Android'de uygulama gibi çalışan, **internet olmadan da kullanılab
 - **İlerleme önerisi:** geçen sefer hedef tekrarların hepsini yaptıysan ağırlığı artırmayı, yapamadıysan tekrarı artırmayı önerir
 - **Akıllı koç:** takıldığın ya da gerilediğin hareketleri, az çalışan kas gruplarını ve itme/çekme dengesini bulur; hafif hafta (deload) önerir, kilo eğilimine göre kalori hedefini düzeltir, son 7 günü özetler. Tüm hesap telefonda yapılır
 - **Veri güvenliği:** her gün telefonda otomatik yedek (son 10 gün + 12 hafta), tek dokunuşla geri yükleme, veri kaybında kurtarma önerisi; Hevy ve Strong'dan CSV ile içe aktarma, Excel için CSV dışa aktarma
-- **Form kontrolü (beta):** Squat'ta kamera tekrarları sayar; derinliği, gövde eğimini ve iniş hızını ölçüp sesli ipucu verir. Duruş modeli (MediaPipe Pose) telefonda çalışır, görüntü cihazdan çıkmaz.
+- **Form kontrolü (beta):** Squat'ta kamera (ya da galeriden bir video) tekrarları sayar. Ekranı okumak gerekmez: kırmızı "geri git", sarı "yaklaş", mavi "iyi, dur" renkleri ve ses yönlendirir; geri sayımla başlar. Yandan derinlik, gövde eğimi, topuk ve yük yolu; önden diz aralığı ve sağ-sol denge ölçülür. Set bitince tekrarlar üstünde açılarla ağır çekimde izlenir; puan, yorulma eğilimi ve öneriler içeren rapor çıkar. Duruş modeli (MediaPipe Pose) telefonda çalışır, görüntü cihazdan çıkmaz, ücretsizdir.
 - **Program paylaşımı:** Antrenman programını tek bir bağlantıyla arkadaşına gönder; program bağlantının içinde taşınır, sunucu yoktur. Alan kişi önce inceler, sonra ekler.
 - **Hareket değiştirme:** makine doluysa aynı kası çalıştıran alternatiflerden birine tek dokunuşla geç
 - **Süperset:** iki hareketi art arda yap; uygulama aradaki dinlenmeyi atlar, tur bitince dinlenme başlar
