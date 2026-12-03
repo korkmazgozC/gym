@@ -166,3 +166,23 @@ test('arama: ad eşleşmesi önce gelir, tek yazım hatası tolere edilir, eşle
   assert.equal(run('').length, 3);
   assert.ok(near1('curl', 'crul') && near1('curl', 'cur') && !near1('curl', 'cable'));
 });
+
+test('program paylaşımı: kodlanıp çözülen program aynı kalır, Türkçe adlar ve özel hareketler korunur', () => {
+  const days = [{ id: 'r1', name: 'Göğüs & Arka kol', items: [{ exId: 'bench', sets: 4, min: 6, max: 8 }, { exId: 'c-1', sets: 3, min: 10, max: 15, ss: 1 }] }, { name: 'Çekiş', items: [{ exId: 'pullup', sets: 3, min: 5, max: 10 }] }];
+  const customs = [{ id: 'c-1', name: 'Özel şınav', region: 'gogus', type: 'bodyweight' }, { id: 'c-2', name: 'Kullanılmayan', region: 'kol' }];
+  const code = C.encodeProgram(days, customs);
+  assert.match(code, /^[A-Za-z0-9_-]+$/);
+  const p = C.decodeProgram(code);
+  assert.deepEqual(p.days, [{ name: 'Göğüs & Arka kol', items: [{ exId: 'bench', sets: 4, min: 6, max: 8 }, { exId: 'c-1', sets: 3, min: 10, max: 15, ss: 1 }] }, { name: 'Çekiş', items: [{ exId: 'pullup', sets: 3, min: 5, max: 10 }] }]);
+  assert.deepEqual(p.custom, [{ id: 'c-1', name: 'Özel şınav', region: 'gogus', type: 'bodyweight', animFrom: null }]);
+  assert.deepEqual(C.decodeProgram('https://ornek.dev/gym/#/p/' + code + '\n'), p);
+});
+test('program paylaşımı: bozuk ya da kötü niyetli bağlantı güvenle reddedilir ya da sınırlandırılır', () => {
+  for (const bad of ['', 'abc', '%%%', 'https://x/#/p/', btoa('{"v":2,"d":[]}'), btoa('{"v":1,"d":"x"}'), btoa('{"v":1,"d":[["Bos",[]]]}')]) assert.equal(C.decodeProgram(bad), null);
+  const enc = o => btoa(JSON.stringify(o));
+  const p = C.decodeProgram(enc({ v: 1, d: [['x'.repeat(500), [['bench', 9999, -5, 'a'], [null, 3, 8, 12], ['squat', 3, 12, 8]]]], c: [['c', '<img onerror=x>', 'yok', 'evil']] }));
+  assert.equal(p.days[0].name.length, 40);
+  assert.deepEqual(p.days[0].items, [{ exId: 'bench', sets: 3, min: 8, max: 12 }, { exId: 'squat', sets: 3, min: 12, max: 12 }]);
+  assert.equal(p.custom[0].type, 'weight');
+  assert.equal(C.decodeProgram(enc({ v: 1, d: Array(50).fill(['G', [['bench', 3, 8, 12]]]) })).days.length, 14);
+});

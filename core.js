@@ -129,3 +129,37 @@ export function suggest(ex, t, last, { step = 2.5, deload = false } = {}) {
   const r = clamp(Math.min(...atTop.map(s => s.r)) + 1, t.min, t.max);
   return { w: topW, r, title: `${fmtN(topW, 2)} kg × ${r}`, sub: 'Aynı ağırlıkla her sette 1 tekrar fazla dene' };
 }
+
+// ── Program paylaşımı
+// Günler kısa bir metne çevrilir (JSON → base64url) ve bağlantının sonuna eklenir; sunucu gerekmez.
+// Kendi eklenen hareketler de tanımıyla birlikte gider. Çözerken her alan doğrulanır: bağlantı dışarıdan gelir.
+const b64e = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = str => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+const int = (v, lo, hi, def) => (Number.isInteger(v) && v >= lo && v <= hi ? v : def);
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+export function encodeProgram(days, customs = []) {
+  const used = new Set(days.flatMap(d => d.items.map(i => i.exId)));
+  return b64e(JSON.stringify({
+    v: 1,
+    d: days.map(d => [d.name, d.items.map(i => (i.ss ? [i.exId, i.sets, i.min, i.max, i.ss] : [i.exId, i.sets, i.min, i.max]))]),
+    c: customs.filter(c => used.has(c.id)).map(c => [c.id, c.name, c.region, c.type || 'weight', c.animFrom || '']),
+  }));
+}
+export function decodeProgram(text) {
+  try {
+    const code = String(text).trim().split('#/p/').pop().split(/[\s/?&]/)[0];
+    const o = JSON.parse(b64d(code));
+    if (o?.v !== 1 || !Array.isArray(o.d)) return null;
+    const days = o.d.slice(0, 14).map(([name, items]) => ({
+      name: str(name, 40) || 'Gün',
+      items: (Array.isArray(items) ? items : []).slice(0, 30).filter(i => Array.isArray(i) && str(i[0], 60)).map(([exId, sets, min, max, ss]) => {
+        const lo = int(min, 1, 600, 8), it = { exId: str(exId, 60), sets: int(sets, 1, 20, 3), min: lo, max: Math.max(lo, int(max, 1, 600, 12)) };
+        if (Number.isInteger(ss) && ss > 0 && ss < 100) it.ss = ss;
+        return it;
+      }),
+    })).filter(d => d.items.length);
+    const custom = (Array.isArray(o.c) ? o.c : []).slice(0, 60).filter(c => Array.isArray(c) && str(c[0], 60) && str(c[1], 60))
+      .map(([id, name, region, type, animFrom]) => ({ id: str(id, 60), name: str(name, 60), region: str(region, 20), type: ['weight', 'bodyweight', 'time'].includes(type) ? type : 'weight', animFrom: str(animFrom, 60) || null }));
+    return days.length ? { days, custom } : null;
+  } catch { return null; }
+}

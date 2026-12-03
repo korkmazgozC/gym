@@ -205,11 +205,11 @@ const switchHTML = (id, on) => `<button class="switch ${on ? 'on' : ''}" id="${i
 let cleanup = null;
 const routes = {
   today: renderToday, lib: renderLib, pick: renderPick, ex: renderEx, hist: renderHist, profile: renderProfile, new: renderNew,
-  workout: renderWorkout, summary: renderSummary, programs: renderPrograms, routine: renderRoutine,
+  workout: renderWorkout, summary: renderSummary, programs: renderPrograms, routine: renderRoutine, p: renderShared,
   nutrition: renderNutrition, settings: renderSettings, welcome: renderWelcome,
   credits: renderCredits, coach: renderCoach, backup: renderBackup, reminders: renderReminders, records: renderRecords, report: renderReport, recap: renderRecap, tennis: renderTennis, stroke: renderStroke, pilates: renderPilates, pmove: renderPMove, player: renderPlayer,
 };
-const TAB_OF = { coach: 'today', backup: 'profile', reminders: 'profile', recap: 'hist', records: 'hist', report: 'hist', credits: 'profile', workout: 'today', summary: 'today', programs: 'profile', routine: 'profile', settings: 'profile', welcome: 'today', player: 'today', stroke: 'tennis', pmove: 'pilates' };
+const TAB_OF = { p: 'profile', coach: 'today', backup: 'profile', reminders: 'profile', recap: 'hist', records: 'hist', report: 'hist', credits: 'profile', workout: 'today', summary: 'today', programs: 'profile', routine: 'profile', settings: 'profile', welcome: 'today', player: 'today', stroke: 'tennis', pmove: 'pilates' };
 function route() {
   const [name = 'today', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const fn = routes[name] || renderToday;
@@ -951,6 +951,7 @@ function renderPrograms() {
       : `<div class="card muted small">Kendi antrenman günlerini oluştur: hareketleri, set ve tekrar hedeflerini sen seç. Örneğin "Pazartesi · Göğüs & Arka kol".</div>`}
     <button class="btn" id="r-new" style="margin-top:10px">${icon('plus')} Yeni gün ekle</button>
     ${custom.length ? '' : `<button class="btn ghost" id="r-copy" style="margin-top:10px">Otomatik programı kopyala ve düzenle</button>`}
+    <div class="share-row"><button class="btn ghost" id="r-share">${icon('up')} Programı paylaş</button><button class="btn ghost" id="r-paste">${icon('download')} Bağlantıyla ekle</button></div>
     <div class="sec"><h2>Otomatik program</h2><span class="faint small">${SPLITS[splitKey(db.profile.days || 3)].name}</span></div>
     <div class="card">
       <div class="muted small" style="margin-bottom:10px">Profilindeki hedefe (${GOALS[db.profile.goal]}) ve haftalık gün sayısına (${db.profile.days}) göre otomatik oluşturulur.</div>
@@ -966,9 +967,62 @@ function renderPrograms() {
     db.routines = auto.map(d => ({ id: 'r-' + uid(), name: d.name, items: d.items.map(i => ({ ...i })) }));
     db.settings.useRoutines = true; save(); toast('Program kopyalandı'); renderPrograms();
   });
+  $('#r-share').addEventListener('click', () => shareProgram());
+  $('#r-paste').addEventListener('click', () => {
+    const { el, close } = openSheet(`<div class="sheet-title">Paylaşılan programı ekle</div>
+      <p class="muted small" style="margin:0 0 10px">Arkadaşının gönderdiği bağlantıyı buraya yapıştır. Bağlantı Safari'de açıldıysa ve uygulaman ana ekrandaysa bu yolu kullan.</p>
+      <textarea class="note-in" id="sh-in" rows="3" placeholder="https://…#/p/…" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+      <button class="btn" id="sh-go" style="margin-top:12px">Programı göster</button>`);
+    $('#sh-go', el).addEventListener('click', () => {
+      const text = $('#sh-in', el).value;
+      if (!C.decodeProgram(text)) return toast('Bağlantı tanınmadı', 'x');
+      close(); location.hash = '#/p/' + text.trim().split('#/p/').pop().split(/[\s/?&]/)[0];
+    });
+  });
   const move = (i, d) => { const r = db.routines; [r[i], r[i + d]] = [r[i + d], r[i]]; save(); renderPrograms(); };
   $$('[data-up]', view).forEach(b => b.addEventListener('click', () => move(+b.dataset.up, -1)));
   $$('[data-down]', view).forEach(b => b.addEventListener('click', () => move(+b.dataset.down, 1)));
+}
+
+// Program paylaşımı: günler bağlantının içinde taşınır, sunucu yok
+async function shareProgram() {
+  const days = usingRoutines() ? db.routines : autoDays();
+  const url = location.origin + location.pathname + '#/p/' + C.encodeProgram(days, db.custom);
+  const text = `${programName()} · ${days.length} günlük antrenman programım (Gym Takip)`;
+  try { if (navigator.share) { await navigator.share({ title: 'Antrenman programı', text, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Bağlantı kopyalandı', 'check'); }
+  catch { openSheet(`<div class="sheet-title">Program bağlantısı</div><textarea class="note-in" rows="4" readonly>${esc(url)}</textarea><p class="muted small">Bağlantıyı kopyalayıp arkadaşına gönder.</p>`); }
+}
+function renderShared(code) {
+  setHeader('Paylaşılan program', { back: true, always: true });
+  const prog = C.decodeProgram(code || '');
+  if (!prog) { view.innerHTML = pageHead('Bağlantı okunamadı', 'Paylaşılan program') + emptyBox('x', 'Program bulunamadı', 'Bağlantı eksik ya da bozuk. Arkadaşından yeniden göndermesini iste.'); return; }
+  // Tanınan hareketler: kütüphane, bende zaten olan özel hareketler ya da bağlantıyla gelen özel hareketler
+  const incoming = new Map(prog.custom.map(c => [c.id, c]));
+  const known = id => getEx(id) || incoming.get(id);
+  const days = prog.days.map(d => ({ ...d, items: d.items.filter(i => known(i.exId)) })).filter(d => d.items.length);
+  const dropped = prog.days.reduce((a, d) => a + d.items.length, 0) - days.reduce((a, d) => a + d.items.length, 0);
+  if (!days.length) { view.innerHTML = pageHead('Bağlantı okunamadı', 'Paylaşılan program') + emptyBox('x', 'Program bulunamadı', 'Bu programdaki hareketler tanınmadı.'); return; }
+  const has = db.routines.length > 0;
+  view.innerHTML = pageHead(`${days.length} gün · ${days.reduce((a, d) => a + d.items.length, 0)} hareket`, 'Paylaşılan program', 'Bir arkadaşının gönderdiği antrenman programı. Eklemeden önce inceleyebilirsin.') +
+    days.map((d, i) => `<div class="sec"><h2>${esc(d.name)}</h2><span class="faint small">${i + 1}. gün</span></div>
+      <div class="list">${d.items.map(it => { const ex = known(it.exId); return `<div class="item">${thumb(getEx(it.exId) || ex)}<div class="grow"><div class="name">${esc(ex.name)}</div><div class="meta">${schemeText(it, ex)}${getEx(it.exId) ? '' : ' · arkadaşının eklediği hareket'}</div></div></div>`; }).join('')}</div>`).join('') +
+    `${dropped ? `<div class="tip" style="margin-top:14px">${icon('info')}<span class="small muted">${dropped} hareket tanınmadığı için listeden çıkarıldı.</span></div>` : ''}
+    <button class="btn" id="sh-use" style="margin-top:18px">${icon('check')} ${has ? 'Programımın yerine kullan' : 'Programıma ekle'}</button>
+    ${has ? `<button class="btn ghost" id="sh-add" style="margin-top:10px">${icon('plus')} Günleri mevcut programıma ekle</button>` : ''}`;
+  const apply = replace => {
+    if (replace && has && !confirm('Mevcut program günlerin silinip bu program kullanılacak. Kayıtlı setlerin etkilenmez. Devam edilsin mi?')) return;
+    for (const d of days) for (const it of d.items) {
+      const c = incoming.get(it.exId);
+      if (c && !getEx(c.id)) db.custom.push({ id: c.id, name: c.name, region: REGION_BY_ID[c.region] ? c.region : 'tum', type: c.type, animFrom: EX_BY_ID[c.animFrom] ? c.animFrom : null });
+    }
+    const fresh = days.map(d => ({ id: 'r-' + uid(), name: d.name, items: d.items.map(i => ({ ...i })) }));
+    db.routines = replace ? fresh : [...db.routines, ...fresh];
+    db.settings.useRoutines = true; save();
+    toast('Program eklendi', 'check'); location.hash = '#/programs';
+  };
+  $('#sh-use').addEventListener('click', () => apply(true));
+  $('#sh-add')?.addEventListener('click', () => apply(false));
 }
 
 function renderRoutine(id) {
@@ -3533,7 +3587,7 @@ function renderWelcome(step = '0') {
   ob ||= { sport: sport(), goal: p.goal || 'maintain', days: p.days || 3, level: p.level || 1, place: p.place || 'mat', sex: p.sex, age: p.age, height: p.height, weight: currentWeight(), health: [...(p.health || [])] };
   document.body.classList.add('bare');
   const go = s => (location.hash = '#/welcome/' + s);
-  const finish = () => { db.settings.onboarded = true; save(); ob = null; renderTabs(); location.hash = '#/today'; };
+  const finish = () => { db.settings.onboarded = true; save(); ob = null; renderTabs(); const sh = sessionStorage.getItem('gymtakip.share'); sessionStorage.removeItem('gymtakip.share'); location.hash = sh || '#/today'; };
   const dots = [0, 1, 2, 3, 4].map(i => `<i class="${i <= step ? 'on' : ''}"></i>`).join('');
   const head = `<div class="ob-top">${step ? `<button class="ob-back" id="ob-back" aria-label="Geri">${icon('back')}</button>` : '<span style="width:36px"></span>'}
     <div class="ob-dots">${dots}</div>${step < 4 && step > 0 ? '<button class="ob-skip" id="ob-skip">Atla</button>' : '<span style="width:36px"></span>'}</div>`;
@@ -3918,7 +3972,7 @@ restEl.addEventListener('click', e => {
 if (!location.hash || location.hash === '#/pick') history.replaceState(null, '', '#/today');
 if (!db.settings.onboarded) {
   if (profileReady() || db.sets.length) { db.settings.onboarded = true; save(); }
-  else history.replaceState(null, '', '#/welcome/0');
+  else { if (location.hash.startsWith('#/p/')) sessionStorage.setItem('gymtakip.share', location.hash); history.replaceState(null, '', '#/welcome/0'); }
 }
 renderTabs();
 route();
