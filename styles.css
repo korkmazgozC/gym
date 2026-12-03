@@ -1408,3 +1408,36 @@ body.focus #rest { bottom: calc(var(--bottom) + 14px); }
 .heat-key { display: inline-flex; align-items: center; gap: 4px; }
 .heat-key i { width: 11px; height: 11px; border-radius: 3px; }
 .heat-key i:first-of-type { margin-left: 4px; } .heat-key i:last-of-type { margin-right: 4px; }
+
+/* ═══════════════ Profil: kimlik kartı + katlanır kişisel bilgiler */
+.ph { margin-top: 4px; padding: 18px; border-radius: 28px; background: radial-gradient(90% 120% at 0% 0%, #3b3570 0%, #1e1d35 55%, #15161f 100%); border: 1px solid rgba(179, 140, 255, .18); }
+.ph-top { display: flex; align-items: center; gap: 14px; }
+.ph-badge { flex: none; width: 58px; height: 58px; border-radius: 20px; display: grid; place-items: center; background: var(--grad); color: #fff; box-shadow: var(--glow); }
+.ph-badge svg.i { width: 27px; height: 27px; }
+.ph-rank { display: block; font: 700 24px/1.1 var(--font-d); letter-spacing: -.02em; }
+.ph-top span { display: block; margin-top: 3px; font-size: 13.5px; color: var(--text-2); }
+.ph-prog { height: 5px; border-radius: 9px; background: rgba(255, 255, 255, .1); margin-top: 9px; overflow: hidden; }
+.ph-prog i { display: block; height: 100%; border-radius: 9px; background: var(--accent); }
+.ph-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 18px; text-align: center; }
+.ph-stats > div + div { border-left: 1px solid rgba(255, 255, 255, .08); }
+.ph-stats b { display: block; font: 700 22px/1.1 var(--font-d); letter-spacing: -.02em; }
+.ph-stats span { display: block; margin-top: 3px; font-size: 11.5px; color: var(--text-2); line-height: 1.2; }
+.ph-goal { display: block; width: 100%; margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: rgba(10, 11, 18, .38); text-align: left; }
+.ph-goal .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+.ph-goal .top b { font-size: 14px; color: var(--text); }
+.ph-goal .bar { height: 7px; border-radius: 9px; background: rgba(255, 255, 255, .1); margin: 9px 0; overflow: hidden; }
+.ph-goal .bar i { display: block; height: 100%; border-radius: 9px; background: var(--done); }
+.ph-goal .now { font-size: 13px; color: var(--text-2); }
+.ph-goal .now b { color: var(--text); }
+.pf-details { margin-top: 10px; }
+.pf-details > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-lg); background: rgba(255, 255, 255, .042); border: 1px solid rgba(255, 255, 255, .075); cursor: pointer; }
+.pf-details > summary::-webkit-details-marker { display: none; }
+.pf-details > summary b { display: block; font-size: 15.5px; }
+.pf-details > summary span { display: block; font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.pf-details > summary .chev { transition: transform .2s; }
+.pf-details[open] > summary .chev { transform: rotate(180deg); }
+.pf-details[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.pf-details > .form { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+
+/* 3D sekmesi de çizimlerle aynı sahnede */
+.fig-card.gym3d { background: var(--stage); }

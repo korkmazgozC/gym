@@ -3204,6 +3204,29 @@ function bindHelp() {
   }));
 }
 
+// Profil kartı: antrenman sayısına göre unvan, seri, toplam emek ve kilo hedefine ilerleme
+const RANKS = [[0, 'Yeni başlayan', 10], [10, 'Düzenli', 30], [30, 'Kararlı', 75], [75, 'Tutkulu', 150], [150, 'Usta', 300], [300, 'Efsane', null]];
+let profOpen = false;
+function profileHero(p, w) {
+  const days = [...activeDaySet()].sort(), n = days.length, st = streakInfo();
+  const ri = RANKS.findLastIndex(r => n >= r[0]), [from, title, next] = RANKS[ri];
+  const tons = working(db.sets).reduce((a, x) => a + (x.w || 0) * (x.r || 0), 0) / 1000;
+  const since = days[0] ? Math.max(1, Math.round((Date.now() - parseDay(days[0])) / 864e5)) : 0;
+  const ws = [...db.weights].sort((a, b) => (a.date < b.date ? -1 : 1)), start = ws[0]?.kg;
+  let goal = '';
+  if (w && p.target && start && Math.abs(start - p.target) > 0.05) {
+    const left = Math.abs(w - p.target), done = clamp((start - w) / (start - p.target), 0, 1);
+    goal = `<button class="ph-goal" id="ph-weight"><div class="top"><span>${fmtN(start)} kg</span><b>${left < 0.05 ? 'Hedefe ulaştın' : `Hedefe ${fmtN(left)} kg kaldı`}</b><span>${fmtN(p.target)} kg</span></div>
+      <div class="bar"><i style="width:${done * 100}%"></i></div><div class="now">Şu an <b class="num">${fmtN(w)} kg</b> · güncellemek için dokun</div></button>`;
+  } else if (w) goal = `<button class="ph-goal" id="ph-weight"><div class="now">Kilon <b class="num">${fmtN(w)} kg</b> · güncellemek ya da hedef koymak için dokun</div></button>`;
+  return `<div class="ph">
+    <div class="ph-top"><div class="ph-badge">${icon(ri >= 4 ? 'trophy' : ri >= 2 ? 'flame' : 'dumbbell')}</div>
+      <div class="grow"><b class="ph-rank">${title}</b><span>${next ? `${n} aktif gün · sıradaki unvana ${next - n} gün` : `${n} aktif gün`}</span>
+        ${next ? `<div class="ph-prog"><i style="width:${clamp(((n - from) / (next - from)) * 100, 3, 100)}%"></i></div>` : ''}</div></div>
+    <div class="ph-stats"><div><b class="num">${st.cur}</b><span>hafta seri</span></div><div><b class="num">${db.workouts.length}</b><span>antrenman</span></div>
+      <div><b class="num">${tons >= 10 ? fmtInt(tons) : fmtN(tons, 1)}</b><span>ton kaldırıldı</span></div><div><b class="num">${since}</b><span>gündür</span></div></div>
+    ${goal}</div>`;
+}
 function renderProfile() {
   setHeader('Profil', { action: `<a class="top-btn" href="#/settings" aria-label="Ayarlar">${icon('gear')}</a>` });
   const p = db.profile, m = metrics(), w = currentWeight();
@@ -3212,7 +3235,9 @@ function renderProfile() {
   const meas = [...db.measures].sort((a, b) => (a.date < b.date ? -1 : 1));
   const lastM = meas.at(-1), firstM = meas[0];
 
-  let html = pageHead(profileReady() ? `${GOALS[p.goal]} · haftada ${p.days} gün` : 'Kişisel bilgiler', 'Profil') + `
+  const ready = profileReady();
+  let html = pageHead(ready ? `${GOALS[p.goal]} · haftada ${p.days} gün` : 'Kişisel bilgiler', 'Profil') + (ready ? profileHero(p, w) : '') + `
+    <details class="pf-details" id="pf-details" ${!ready || profOpen ? 'open' : ''}><summary><div class="grow"><b>Kişisel bilgiler</b><span>${ready ? `${p.sex === 'f' ? 'Kadın' : 'Erkek'} · ${p.age} yaş · ${p.height} cm${w ? ` · ${fmtN(w)} kg` : ''}` : 'Planın bunlara göre hesaplanır'}</span></div>${icon('down', 'chev')}</summary>
     <div class="form">
       <div class="field"><label>Cinsiyet</label><div class="mini-seg" id="p-sex">
         <button data-v="m" class="${p.sex === 'm' ? 'on' : ''}">Erkek</button><button data-v="f" class="${p.sex === 'f' ? 'on' : ''}">Kadın</button></div></div>
@@ -3223,13 +3248,13 @@ function renderProfile() {
       <div class="field"><label for="p-act">Günlük hareketin</label><select id="p-act">${opt(ACTIVITY.map(a => a[0]), p.activity, v => ACTIVITY.find(a => a[0] === v)[1])}</select></div>
       <div class="field"><label>Hedef</label><div class="mini-seg" id="p-goal">${Object.keys(GOALS).map(k => `<button data-v="${k}" class="${p.goal === k ? 'on' : ''}">${GOAL_SHORT[k]}</button>`).join('')}</div></div>
       <div class="field"><label for="p-days">Haftalık antrenman</label><select id="p-days">${opt([2, 3, 4, 5, 6], p.days, v => `${v} gün`)}</select></div>
-    </div>
+    </div></details>
     <div class="list" style="margin-top:10px">
       ${sport() === 'gym' ? `<a class="link-row" href="#/programs"><div class="ic" style="background:rgba(167,139,250,.14);color:var(--violet)">${icon('list')}</div>
         <div class="grow"><div style="font-weight:600">Antrenman programı</div><div class="faint small">${esc(programName())}${usingRoutines() ? ` · ${db.routines.length} gün` : ''}</div></div>${icon('chev', 'chev')}</a>`
         : `<a class="link-row" href="#/${sport()}"><div class="ic" style="background:rgba(167,139,250,.14);color:var(--violet)">${icon(SPORTS[sport()].icon)}</div>
         <div class="grow"><div style="font-weight:600">${SPORTS[sport()].name}</div><div class="faint small">${esc(LEVEL_NAMES[sport()][levelOf() - 1])} · haftada ${p.days} gün</div></div>${icon('chev', 'chev')}</a>`}
-      <a class="link-row" href="#/nutrition"><div class="ic" style="background:var(--fire-soft);color:var(--fire)">${icon('fork')}</div>
+      <a class="link-row" href="#/nutrition"><div class="ic" style="background:rgba(167,139,250,.14);color:var(--violet)">${icon('fork')}</div>
         <div class="grow"><div style="font-weight:600">Beslenme planı</div><div class="faint small">${m ? `Günde ${fmtInt(m.goalKcal)} kcal · ${fmtInt(m.protein)} g protein` : 'Profili doldurunca hazırlanır'}</div></div>${icon('chev', 'chev')}</a>
     </div>`;
 
@@ -3277,6 +3302,8 @@ function renderProfile() {
   $('#p-act').addEventListener('change', e => { p.activity = +e.target.value; save(); rerender(); });
   $('#p-days').addEventListener('change', e => { p.days = +e.target.value; save(); rerender(); });
   $('#meas-add').addEventListener('click', () => measureSheet(lastM, rerender));
+  $('#pf-details').addEventListener('toggle', e => { profOpen = e.target.open; });
+  $('#ph-weight')?.addEventListener('click', () => { const dt = $('#pf-details'); dt.open = true; dt.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('#p-w').focus(), 250); });
   const wc = $('#w-chart');
   if (wc) drawChart(wc, [...db.weights].sort((a, b) => (a.date < b.date ? -1 : 1)).map(x => ({ d: x.date, v: x.kg })), 'kg',
     getComputedStyle(document.documentElement).getPropertyValue('--blue').trim());
