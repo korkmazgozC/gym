@@ -106,11 +106,14 @@ function applyPose(rig, p) {
   if (p.plank) {
     // Şınav/plank: eller (ya da dirsekler) ve ayak uçları aynı anda yere değsin diye gövde eğimi bulunur
     const v = new THREE.Vector3(), [bn, r] = p.plank === 'elbows' ? ['lowerarm_r', 0.045] : ['middle_01_r', 0.03];
-    const gap = t => { applyPose1(rig, { ...p, t }); return (rig.bones[bn].getWorldPosition(v).y - r) - (Math.min(rig.bones.ball_leaf_r.getWorldPosition(new THREE.Vector3()).y, rig.bones.ball_leaf_l.getWorldPosition(new THREE.Vector3()).y) - 0.02); };
-    let lo = 150, hi = 240;
+    // Gövde açısı değişirken bacaklar gövdeyle birlikte döner (vücut tek parça kalır); kollar yere dik kalır
+    const turned = t => { const d = t - p.t, o = { ...p, t }; for (const k of ['th', 'sh', 'ft', 'th2', 'sh2', 'ft2']) if (p[k] != null) o[k] = p[k] + d; return o; };
+    const gap = t => { applyPose1(rig, turned(t)); return (rig.bones[bn].getWorldPosition(v).y - r) - (Math.min(rig.bones.ball_leaf_r.getWorldPosition(new THREE.Vector3()).y, rig.bones.ball_leaf_l.getWorldPosition(new THREE.Vector3()).y) - 0.02) - (p.plankH || 0); };
+    // plankH: ellerin ayaklara göre yüksekliği (eller kutuda > 0, ayaklar kutuda < 0)
+    let lo = 130, hi = 262;
     const up = gap(hi) > gap(lo);
     for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if ((gap(mid) > 0) === up) hi = mid; else lo = mid; }
-    return applyPose1(rig, { ...p, t: (lo + hi) / 2 });
+    return applyPose1(rig, turned((lo + hi) / 2));
   }
   if (!p.kneel) return applyPose1(rig, p);
   const v = new THREE.Vector3();
@@ -345,7 +348,7 @@ function makeGym(move, rig) {
       h = q.y - (b.auto === 'hands' ? 0.03 : 0.03); z = q.z;
     }
     const bx = boxm(b.w ?? 0.5, h, b.d ?? 0.4, M.pad());
-    bx.position.set(0, h / 2, z); g.add(bx);
+    bx.position.set(0, h / 2, z - rig.fwdSign * (b.back || 0)); g.add(bx);
   });
   // Bacak presi ayak plakası, makine silindir minderi
   if (fig.footplate) {
@@ -402,7 +405,7 @@ function makeReformer() {
 
 // WebGL yoksa veya model yüklenemezse onFail çağrılır (uygulama 2D çizime döner).
 // Hemen bir durdurma fonksiyonu döner; yükleme arka planda sürer.
-export function mountFigure3D(el, move, { onFail } = {}) {
+export function mountFigure3D(el, move, { onFail, debug } = {}) {
   let alive = true, raf = 0, cleanup = () => {};
   el.innerHTML = '<div class="f3d-load"><span class="spinner"></span></div>';
   start().catch(e => { console.warn('3D', e); if (alive) onFail?.(e); });
@@ -469,8 +472,8 @@ export function mountFigure3D(el, move, { onFail } = {}) {
     let barY = null;
     if (gymScene || move.eq || move.bench || move.cable) {
       gym = makeGym(move, rig); pivot.add(gym.g);
-      pose(move.poses[0]); gym.init();
-    }
+      pose(move._init || move.poses[0]); gym.init();
+    } else pose(move._init || move.poses[0]);
     for (const p of move.poses) {
       pose(p); box.union(keyBounds(rig));
       if (gym) { gym.update(p); gym.g.traverse(o => { if (o.isMesh && !o.userData.nb) box.union(new THREE.Box3().setFromObject(o)); }); }
@@ -540,6 +543,7 @@ export function mountFigure3D(el, move, { onFail } = {}) {
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
+    debug?.({ rig, pose, move });
     cleanup = () => {
       ro.disconnect();
       scene.traverse(o => { o.geometry?.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); });
