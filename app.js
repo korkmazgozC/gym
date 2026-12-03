@@ -5,138 +5,22 @@ import { mountFigure, figureThumb } from './figure.js';
 import { FOOD_DB, FOOD_BY_ID, FOOD_CATS, srcText } from './foods.js';
 import { GYM_FIGS } from './gymfigs.js';
 import { analyze } from './coach.js';
+import { esc, uid, num, fmtN, fmtInt, clamp, pad2, dayKey, parseDay, fmtDay, e1rm, norm, near1, rankSearch, fmtDur, daysAgo, weekStart } from './util.js';
+import { icon } from './icons.js';
+import * as C from './core.js';
+import { normalize, working, groupByDay, fmtSet, setScore, bestSet, SPLITS, splitKey, scheme, schemeText, nextDay, progress, lastSession, sessionItems, sessionState, workoutRecord } from './core.js';
 import * as BK from './backup.js';
 import { SPORTS, TENNIS_TYPES, SURFACES, INTENSITY, STROKES, TENNIS_PROGRAMS, ROUTINE_MOVES, ROUTINES, PFOCUS, PILATES, PILATES_BY_ID, PILATES_SESSIONS } from './sports.js';
 
 // ═════════════════════════ Yardımcılar
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
-const fmtN = (n, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toLocaleString('tr-TR');
-const fmtInt = n => Math.round(n).toLocaleString('tr-TR');
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const pad2 = n => String(n).padStart(2, '0');
-const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-const parseDay = k => new Date(k + 'T12:00:00');
-const fmtDay = (k, opts = { weekday: 'long', day: 'numeric', month: 'long' }) => parseDay(k).toLocaleDateString('tr-TR', opts);
-const e1rm = (w, r) => (r <= 1 ? w : w * (1 + r / 30));
-const norm = s => s.toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '');
-// En fazla 1 yazım hatası: ekleme, silme, değiştirme veya yan yana iki harfin yer değiştirmesi
-function near1(a, b) {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  if (a.length === b.length) {
-    const diff = [];
-    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) diff.push(i);
-    return diff.length <= 1 || (diff.length === 2 && diff[1] === diff[0] + 1 && a[diff[0]] === b[diff[1]] && a[diff[1]] === b[diff[0]]);
-  }
-  const [s, l] = a.length < b.length ? [a, b] : [b, a];
-  for (let i = 0; i < l.length; i++) if (l.slice(0, i) + l.slice(i + 1) === s) return true;
-  return false;
-}
-// Arama sıralaması: ad ve takma adlar, kas/ekipman eşleşmelerinden önce gelir; ifadenin tamamı geçiyorsa ek puan.
-// Tüm kelimeler eşleşmeli; 4+ harfli kelimelerde 1 yazım hatası tolere edilir.
-function rankSearch(items, query, primaryOf, secondaryOf, nameOf) {
-  const full = norm(query).trim().replace(/\s+/g, ' ');
-  const qs = full.split(' ').filter(Boolean);
-  if (!qs.length) return items;
-  const toks = t => t.split(/[^a-z0-9]+/).filter(Boolean);
-  const out = [];
-  items.forEach((it, idx) => {
-    const name = norm(nameOf(it)), pri = norm(primaryOf(it)), sec = norm(secondaryOf(it));
-    const pw = toks(pri), sw = toks(sec);
-    let score = pri.includes(full) && qs.length > 1 ? 4 : 0;
-    for (const q of qs) {
-      const typo = w => q.length >= 4 && (near1(q, w) || near1(q, w.slice(0, q.length)));
-      const sc = name.startsWith(q) ? 5 : pw.some(w => w.startsWith(q)) ? 3 : pri.includes(q) ? 2
-        : sw.some(w => w.startsWith(q)) ? 1.5 : sec.includes(q) ? 1 : pw.some(typo) ? 0.8 : sw.some(typo) ? 0.4 : 0;
-      if (!sc) return;
-      score += sc;
-    }
-    out.push([score, idx, it]);
-  });
-  return out.sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
-}
-function fmtDur(ms) {
-  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-  return h ? `${h}:${pad2(m)}:${pad2(s % 60)}` : `${m}:${pad2(s % 60)}`;
-}
-function daysAgo(k) {
-  const diff = Math.round((parseDay(dayKey()) - parseDay(k)) / 864e5);
-  if (diff === 0) return 'bugün';
-  if (diff === 1) return 'dün';
-  if (diff < 7) return `${diff} gün önce`;
-  if (diff < 30) return `${Math.floor(diff / 7)} hafta önce`;
-  return fmtDay(k, { day: 'numeric', month: 'short' });
-}
-function weekStart(d = new Date()) {
-  const m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return m;
-}
-
-// ═════════════════════════ İkonlar
-const P = {
-  home: '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11.5h13V9"/><path d="M10 20.5v-6h4v6"/>',
-  swap: '<path d="M7 4 3.5 7.5 7 11"/><path d="M3.5 7.5h13"/><path d="M17 13l3.5 3.5L17 20"/><path d="M20.5 16.5h-13"/>',
-  barcode: '<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12" stroke-width="1.6"/>',
-  volume: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
-  mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
-  tennis: '<circle cx="12" cy="12" r="8.5"/><path d="M5.2 7.2c2.6 1.4 4 3 4 4.8s-1.4 3.4-4 4.8M18.8 7.2c-2.6 1.4-4 3-4 4.8s1.4 3.4 4 4.8"/>',
-  pilates: '<circle cx="12" cy="5" r="2.2"/><path d="M3.5 11.5c3 .8 5.6 1.2 8.5 1.2s5.5-.4 8.5-1.2M12 12.7V16l-3.5 4.5M12 16l3.5 4.5"/>',
-  dumbbell: '<path d="M6.5 6v12M17.5 6v12M3.5 9v6M20.5 9v6M6.5 12h11"/>',
-  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.8 4.3-5.5 7.5-5.5s6.1 1.7 7.5 5.5"/>',
-  flame: '<path d="M12 3c.8 3.2 5 5.4 5 10.2a5 5 0 0 1-10 0c0-2.4 1.3-3.6 2-5 .7 1.2 1.3 1.8 2.3 2.1C10.8 8 11.4 5.6 12 3Z"/>',
-  bars: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
-  chev: '<path d="m9 6 6 6-6 6"/>',
-  back: '<path d="M15 5 8 12l7 7"/>',
-  up: '<path d="m6 15 6-6 6 6"/>',
-  down: '<path d="m6 9 6 6 6-6"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  minus: '<path d="M5 12h14"/>',
-  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  x: '<path d="M7 7l10 10M17 7 7 17"/>',
-  pause: '<path d="M9 5.5v13M15 5.5v13"/>',
-  play: '<path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor"/>',
-  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
-  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.8 4M16 6h2.5a2.5 2.5 0 0 1-2.8 4M12 13v3.5M8.5 20.5h7M9.5 16.5h5v4h-5z"/>',
-  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
-  drop: '<path d="M12 3.5c3 4 6 7.3 6 10.5a6 6 0 0 1-12 0c0-3.2 3-6.5 6-10.5Z"/>',
-  bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/>',
-  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
-  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3Z"/>',
-  heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/>',
-  pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
-  fork: '<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17.5 3C15.5 4.5 14.5 7 14.5 10h3v11"/>',
-  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
-  video: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/>',
-  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
-  trend: '<path d="m3.5 16.5 6-6 4 4 7-7"/><path d="M15 7.5h5.5V13"/>',
-  list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
-  ruler: '<path d="m4 16 12-12 4 4L8 20z"/><path d="m8 12 2 2M11 9l2 2M14 6l2 2"/>',
-  run: '<circle cx="14.5" cy="4.5" r="1.8"/><path d="m6 20 3.5-5 3 2V21M7 11l3-3.5 4 1.5 2 3.5h3.5M10 8.5 8.5 14"/>',
-  shield: '<path d="M12 3.5 5 6v5.5c0 4.3 3 7.8 7 9 4-1.2 7-4.7 7-9V6l-7-2.5Z"/>',
-  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
-  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/>',
-};
-const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24">${P[n]}</svg>`;
 
 // ═════════════════════════ Veri
 const KEY = 'gymtakip.v1';
-const DEFAULT_SETTINGS = { rest: 90, step: 2.5, useRoutines: true, lastBackup: 0, backupSnooze: 0, onboarded: false, awake: true, voice: true, lockTimer: false };
-const DEFAULT_PROFILE = { sex: null, age: null, height: null, activity: 1.55, goal: 'maintain', days: 3, target: null };
 let db = load();
 
-function normalize(d) {
-  d = d && Array.isArray(d.sets) ? d : {};
-  return {
-    sets: d.sets || [], custom: d.custom || [], weights: d.weights || [],
-    routines: d.routines || [], workouts: d.workouts || [], session: d.session || null,
-    measures: d.measures || [], cardio: d.cardio || [], food: d.food || {}, menu: d.menu || {}, notes: d.notes || {}, activities: d.activities || [], opponents: d.opponents || {}, foodLog: d.foodLog || {}, offCache: d.offCache || {}, recipes: d.recipes || [],
-    settings: { ...DEFAULT_SETTINGS, ...d.settings },
-    profile: { ...DEFAULT_PROFILE, ...d.profile },
-  };
-}
+
 function load() {
   try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch { return normalize(null); }
 }
@@ -157,31 +41,9 @@ function getEx(id) {
 }
 const artOf = ex => ex?.art || (ex?.animFrom && EX_BY_ID[ex.animFrom]?.art) || null;
 const animOf = ex => (ex?.img ? ex : ex?.animFrom ? EX_BY_ID[ex.animFrom] || null : null);
-const working = sets => sets.filter(s => !s.warm);
+const isPR = (ex, s) => C.isPR(ex, s, setsOf(ex.id));
 const setsOf = exId => db.sets.filter(s => s.exId === exId);
 const setsOn = day => db.sets.filter(s => s.date === day).sort((a, b) => a.ts - b.ts);
-function groupByDay(sets) {
-  const m = new Map();
-  for (const s of sets) (m.get(s.date) || m.set(s.date, []).get(s.date)).push(s);
-  return [...m.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, ss]) => [d, ss.sort((a, b) => a.ts - b.ts)]);
-}
-function fmtSet(ex, s) {
-  const type = ex?.type || 'weight';
-  if (type === 'time') return s.w ? `${s.r} sn · +${fmtN(s.w)} kg` : `${s.r} sn`;
-  if (type === 'bodyweight') return s.w ? `+${fmtN(s.w)} kg × ${s.r}` : `${s.r} tekrar`;
-  return `${fmtN(s.w)} kg × ${s.r}`;
-}
-const setScore = (ex, s) => (!ex?.type || ex.type === 'weight' ? e1rm(s.w, s.r) : ex.type === 'time' ? s.r + s.w * 10 : s.r + s.w * 2);
-function bestSet(ex, sets) {
-  let best = null;
-  for (const s of working(sets)) if (!best || setScore(ex, s) > setScore(ex, best)) best = s;
-  return best;
-}
-const isPR = (ex, s) => {
-  if (s.warm) return false;
-  const prev = bestSet(ex, setsOf(ex.id).filter(x => x.ts < s.ts));
-  return !!prev && setScore(ex, s) > setScore(ex, prev);
-};
 
 // ═════════════════════════ Vücut, kalori, kardiyo
 const ACTIVITY = [
@@ -263,31 +125,7 @@ function dayStats(day) {
 }
 
 // ═════════════════════════ Program
-const SPLITS = {
-  full: { name: 'Tüm Vücut', days: [
-    { n: 'Tüm Vücut A', ex: ['squat', 'bench', 'bb-row', 'ohp', 'plank'] },
-    { n: 'Tüm Vücut B', ex: ['deadlift', 'incline-db', 'lat-pulldown', 'lunge', 'hanging-leg-raise'] },
-  ] },
-  ul: { name: 'Üst / Alt', days: [
-    { n: 'Üst Vücut', ex: ['bench', 'bb-row', 'ohp', 'lat-pulldown', 'biceps-curl', 'triceps-pushdown'] },
-    { n: 'Alt Vücut', ex: ['squat', 'rdl', 'leg-press', 'leg-curl', 'calf-raise', 'plank'] },
-  ] },
-  ppl: { name: 'İtme / Çekme / Bacak', days: [
-    { n: 'İtme (Push)', ex: ['bench', 'incline-db', 'ohp', 'lateral-raise', 'triceps-pushdown'] },
-    { n: 'Çekme (Pull)', ex: ['pullup', 'bb-row', 'lat-pulldown', 'face-pull', 'hammer-curl'] },
-    { n: 'Bacak', ex: ['squat', 'rdl', 'leg-press', 'leg-curl', 'calf-raise'] },
-  ] },
-};
-const splitKey = days => (days <= 3 ? 'full' : days === 4 ? 'ul' : 'ppl');
-function schemeObj(i, exId) {
-  const t = getEx(exId)?.type;
-  if (t === 'time') return { sets: 3, min: 30, max: 60 };
-  const g = db.profile.goal;
-  if (g === 'gain') return i === 0 ? { sets: 4, min: 6, max: 8 } : { sets: 3, min: 8, max: 12 };
-  if (g === 'lose') return i === 0 ? { sets: 3, min: 8, max: 10 } : { sets: 3, min: 12, max: 15 };
-  return { sets: 3, min: 8, max: 12 };
-}
-const schemeText = (it, ex) => `${it.sets} × ${it.min}–${it.max}${ex?.type === 'time' ? ' sn' : ''}`;
+const schemeObj = (i, exId) => scheme(db.profile.goal, getEx(exId)?.type, i);
 const usingRoutines = () => db.routines.length > 0 && db.settings.useRoutines !== false;
 function autoDays() {
   const k = splitKey(db.profile.days || 3);
@@ -295,20 +133,8 @@ function autoDays() {
 }
 const planDays = () => (usingRoutines() ? db.routines.map(r => ({ key: r.id, name: r.name, items: r.items })) : autoDays());
 const programName = () => (usingRoutines() ? 'Kendi programın' : SPLITS[splitKey(db.profile.days || 3)].name);
-function nextPlanDay() {
-  const days = planDays();
-  if (!days.length) return null;
-  const last = [...db.workouts].sort((a, b) => b.end - a.end).find(w => days.some(d => d.key === w.key));
-  const idx = last ? (days.findIndex(d => d.key === last.key) + 1) % days.length : 0;
-  return days[idx];
-}
-function withProgress(day, since) {
-  const items = day.items.filter(it => getEx(it.exId)).map(it => {
-    const done = working(db.sets.filter(s => s.exId === it.exId && s.ts >= since)).length;
-    return { ...it, ex: getEx(it.exId), done, complete: done >= it.sets };
-  });
-  return { ...day, items };
-}
+const withProgress = (day, since) => ({ ...day, items: progress(day.items, db.sets, since, getEx) });
+const nextPlanDay = () => nextDay(planDays(), db.workouts);
 function planItemFor(exId) {
   if (db.session) return db.session.items.find(i => i.exId === exId) || null;
   const d = nextPlanDay();
@@ -318,44 +144,8 @@ function planItemFor(exId) {
 // ═════════════════════════ Otomatik ilerleme önerisi
 const deloadOn = () => !!(db.settings.deloadUntil && db.settings.deloadUntil >= dayKey());
 const coach = () => analyze(db, { getEx, score: setScore, today: dayKey(), regionName: id => REGION_BY_ID[id]?.name || id, metrics: metrics() });
-function lastSessionSets(ex, excludeIds) {
-  const prev = setsOf(ex.id).filter(s => !excludeIds.has(s.id) && !s.warm);
-  return groupByDay(prev)[0]?.[1] || [];
-}
-function suggest(ex, t, last) {
-  const type = ex.type || 'weight';
-  t = t || { sets: 3, min: 8, max: 12 };
-  if (!last.length) return { w: null, r: type === 'time' ? 30 : t.min, title: 'İlk kez yapıyorsun', sub: 'Rahatça 2–3 tekrar daha yapabileceğin bir ağırlıkla başla' };
-  const maxR = Math.max(...last.map(s => s.r));
-  if (type === 'time') return { w: last.at(-1).w, r: maxR + 5, title: `${maxR + 5} sn dene`, sub: `Geçen sefer en uzun ${maxR} sn` };
-  if (type === 'bodyweight') {
-    const allTop = last.length >= t.sets && last.every(s => s.r >= t.max);
-    return allTop
-      ? { w: (last.at(-1).w || 0) + db.settings.step, r: t.min, title: 'Ek ağırlık zamanı', sub: `Tüm setlerde ${t.max}+ tekrar yaptın; ağırlık yeleği/dambıl ekle` }
-      : { w: last.at(-1).w || 0, r: maxR + 1, title: `${maxR + 1} tekrar hedefle`, sub: `Geçen sefer en çok ${maxR} tekrar` };
-  }
-  const topW = Math.max(...last.map(s => s.w));
-  const atTop = last.filter(s => s.w === topW);
-  if (deloadOn()) {
-    const st = db.settings.step || 2.5, w = Math.max(0, Math.round((topW * 0.9) / st) * st);
-    return { w, r: t.min, title: `Hafif hafta: ${fmtN(w, 2)} kg × ${t.min}`, sub: 'Ağırlık %10 hafif; temiz tekrar yap, tükenişe gitme' };
-  }
-  // Zorluk (RPE) düşükse üst sınırı beklemeden artır
-  const rp = atTop.filter(s => s.rpe).map(s => s.rpe), ar = rp.length ? rp.reduce((a, b) => a + b, 0) / rp.length : null;
-  if (ar != null && ar <= 7 && atTop.length >= Math.min(2, t.sets) && atTop.every(s => s.r >= t.min)) {
-    const w = Math.round((topW + db.settings.step) * 100) / 100;
-    return { w, r: t.min, up: true, title: `${fmtN(w, 2)} kg × ${t.min}–${t.max}`, sub: `Geçen sefer kolay geldi (zorluk ${fmtN(ar)}/10); ağırlığı artır` };
-  }
-  if (atTop.length >= t.sets && atTop.every(s => s.r >= t.max)) {
-    const w = Math.round((topW + db.settings.step) * 100) / 100;
-    return { w, r: t.min, up: true, title: `${fmtN(w, 2)} kg × ${t.min}–${t.max}`, sub: `Geçen sefer ${atTop.length}×${t.max}+ yaptın, ağırlığı artırma zamanı` };
-  }
-  if (atTop.filter(s => s.r < t.min).length > atTop.length / 2) {
-    return { w: topW, r: t.min, title: `${fmtN(topW, 2)} kg × ${t.min}`, sub: 'Tekrarlar hedefin altında kaldı; aynı ağırlıkla hedefe ulaş' };
-  }
-  const r = clamp(Math.min(...atTop.map(s => s.r)) + 1, t.min, t.max);
-  return { w: topW, r, title: `${fmtN(topW, 2)} kg × ${r}`, sub: 'Aynı ağırlıkla her sette 1 tekrar fazla dene' };
-}
+const lastSessionSets = (ex, excludeIds) => lastSession(setsOf(ex.id), excludeIds);
+const suggest = (ex, t, last) => C.suggest(ex, t, last, { step: db.settings.step, deload: deloadOn() });
 
 // ═════════════════════════ Arayüz iskeleti
 const view = $('#view');
@@ -463,11 +253,11 @@ setInterval(() => {
 function startSession(day) {
   if (db.session && !confirm('Devam eden bir antrenman var. Onu bitirmeden yenisini başlatmak ister misin?')) { location.hash = '#/workout'; return; }
   for (const k in drafts) delete drafts[k];
-  db.session = { id: uid(), start: Date.now(), key: day?.key || 'free', name: day?.name || 'Serbest antrenman', items: (day?.items || []).map(i => ({ exId: i.exId, sets: deloadOn() ? Math.max(2, Math.round(i.sets * 0.6)) : i.sets, min: i.min, max: i.max })), cur: 0, ...(deloadOn() ? { deload: true } : {}) };
+  db.session = { id: uid(), start: Date.now(), key: day?.key || 'free', name: day?.name || 'Serbest antrenman', items: sessionItems(day?.items || [], deloadOn()), cur: 0, ...(deloadOn() ? { deload: true } : {}) };
   save();
   location.hash = '#/workout';
 }
-const sessionSets = () => (db.session ? db.sets.filter(s => s.ts >= db.session.start) : []);
+const sessionSets = () => C.sessionSets(db.session, db.sets);
 function finishSession() {
   const s = db.session;
   const sets = sessionSets();
@@ -475,10 +265,9 @@ function finishSession() {
     if (!confirm('Bu antrenmanda hiç set yok. Antrenman iptal edilsin mi?')) return;
     db.session = null; save(); location.hash = '#/today'; return;
   }
-  const planned = s.items.reduce((a, i) => a + (i.sets || 0), 0);
-  const done = sets.filter(x => !x.warm).length;
+  const { planned, done } = sessionState(s, db.sets);
   if (done < planned && !confirm(`${planned} setin ${done} tanesini yaptın. Antrenman bitirilsin mi?`)) return;
-  const w = { id: uid(), date: dayKey(new Date(s.start)), start: s.start, end: Date.now(), key: s.key, name: s.name };
+  const w = workoutRecord(s, uid(), Date.now());
   db.workouts.push(w);
   db.session = null;
   save();
