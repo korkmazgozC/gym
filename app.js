@@ -4,6 +4,7 @@ import { bodyMap } from './bodymap.js';
 import { mountFigure, figureThumb } from './figure.js';
 import { FOOD_DB, FOOD_BY_ID, FOOD_CATS, srcText } from './foods.js';
 import { GYM_FIGS } from './gymfigs.js';
+import { analyze } from './coach.js';
 import { SPORTS, TENNIS_TYPES, SURFACES, INTENSITY, STROKES, TENNIS_PROGRAMS, ROUTINE_MOVES, ROUTINES, PFOCUS, PILATES, PILATES_BY_ID, PILATES_SESSIONS } from './sports.js';
 
 // ═════════════════════════ Yardımcılar
@@ -211,7 +212,8 @@ function metrics() {
   const floor = p.sex === 'm' ? 1500 : 1200;
   const health = (p.health || []).map(h => HEALTH_BY_ID[h]).filter(Boolean);
   const noDeficit = health.some(h => h.noDeficit);
-  const goalKcal = p.goal === 'lose' && !noDeficit ? Math.max(floor, tdee - 500) : p.goal === 'gain' ? tdee + 300 : tdee;
+  const baseKcal = p.goal === 'lose' && !noDeficit ? Math.max(floor, tdee - 500) : p.goal === 'gain' ? tdee + 300 : tdee;
+  const goalKcal = Math.max(noDeficit ? Math.min(tdee, baseKcal) : floor, baseKcal + (p.kcalAdj || 0)); // koçun kilo eğilimine göre düzeltmesi
   const capPerKg = Math.min(...health.map(h => h.proteinPerKg || Infinity));
   const protein = w * Math.min(capPerKg, p.goal === 'maintain' ? 1.6 : p.goal === 'gain' ? 1.8 : 2.0);
   let fat = w * 0.9;
@@ -226,7 +228,7 @@ function metrics() {
   const bodyFat = clamp(1.2 * bmi + 0.23 * p.age - 10.8 * (p.sex === 'm' ? 1 : 0) - 5.4, 3, 60); // Deurenberg (kaba)
   let weeks = null;
   if (p.target && Math.abs(p.target - w) > 0.2) weeks = Math.ceil(Math.abs(p.target - w) / (p.target < w ? 0.5 : 0.25));
-  return { w, bmi, bmiCat, bmr, tdee, goalKcal, protein, fat, carbs, water, idealMin, idealMax, bodyFat, weeks, health };
+  return { w, bmi, bmiCat, bmr, tdee, goalKcal, baseKcal, floor, noDeficit, protein, fat, carbs, water, idealMin, idealMax, bodyFat, weeks, health };
 }
 
 // Setin süresi (sn): tekrar başına ~3,5 sn + hazırlık; süreli hareketlerde girilen süre.
@@ -312,6 +314,8 @@ function planItemFor(exId) {
 }
 
 // ═════════════════════════ Otomatik ilerleme önerisi
+const deloadOn = () => !!(db.settings.deloadUntil && db.settings.deloadUntil >= dayKey());
+const coach = () => analyze(db, { getEx, score: setScore, today: dayKey(), regionName: id => REGION_BY_ID[id]?.name || id, metrics: metrics() });
 function lastSessionSets(ex, excludeIds) {
   const prev = setsOf(ex.id).filter(s => !excludeIds.has(s.id) && !s.warm);
   return groupByDay(prev)[0]?.[1] || [];
@@ -330,6 +334,16 @@ function suggest(ex, t, last) {
   }
   const topW = Math.max(...last.map(s => s.w));
   const atTop = last.filter(s => s.w === topW);
+  if (deloadOn()) {
+    const st = db.settings.step || 2.5, w = Math.max(0, Math.round((topW * 0.9) / st) * st);
+    return { w, r: t.min, title: `Hafif hafta: ${fmtN(w, 2)} kg × ${t.min}`, sub: 'Ağırlık %10 hafif; temiz tekrar yap, tükenişe gitme' };
+  }
+  // Zorluk (RPE) düşükse üst sınırı beklemeden artır
+  const rp = atTop.filter(s => s.rpe).map(s => s.rpe), ar = rp.length ? rp.reduce((a, b) => a + b, 0) / rp.length : null;
+  if (ar != null && ar <= 7 && atTop.length >= Math.min(2, t.sets) && atTop.every(s => s.r >= t.min)) {
+    const w = Math.round((topW + db.settings.step) * 100) / 100;
+    return { w, r: t.min, up: true, title: `${fmtN(w, 2)} kg × ${t.min}–${t.max}`, sub: `Geçen sefer kolay geldi (zorluk ${fmtN(ar)}/10); ağırlığı artır` };
+  }
   if (atTop.length >= t.sets && atTop.every(s => s.r >= t.max)) {
     const w = Math.round((topW + db.settings.step) * 100) / 100;
     return { w, r: t.min, up: true, title: `${fmtN(w, 2)} kg × ${t.min}–${t.max}`, sub: `Geçen sefer ${atTop.length}×${t.max}+ yaptın, ağırlığı artırma zamanı` };
@@ -398,9 +412,9 @@ const routes = {
   today: renderToday, lib: renderLib, pick: renderPick, ex: renderEx, hist: renderHist, profile: renderProfile, new: renderNew,
   workout: renderWorkout, summary: renderSummary, programs: renderPrograms, routine: renderRoutine,
   nutrition: renderNutrition, settings: renderSettings, welcome: renderWelcome,
-  credits: renderCredits, reminders: renderReminders, records: renderRecords, report: renderReport, recap: renderRecap, tennis: renderTennis, stroke: renderStroke, pilates: renderPilates, pmove: renderPMove, player: renderPlayer,
+  credits: renderCredits, coach: renderCoach, reminders: renderReminders, records: renderRecords, report: renderReport, recap: renderRecap, tennis: renderTennis, stroke: renderStroke, pilates: renderPilates, pmove: renderPMove, player: renderPlayer,
 };
-const TAB_OF = { reminders: 'profile', recap: 'hist', records: 'hist', report: 'hist', credits: 'profile', workout: 'today', summary: 'today', programs: 'profile', routine: 'profile', settings: 'profile', welcome: 'today', player: 'today', stroke: 'tennis', pmove: 'pilates' };
+const TAB_OF = { coach: 'today', reminders: 'profile', recap: 'hist', records: 'hist', report: 'hist', credits: 'profile', workout: 'today', summary: 'today', programs: 'profile', routine: 'profile', settings: 'profile', welcome: 'today', player: 'today', stroke: 'tennis', pmove: 'pilates' };
 function route() {
   const [name = 'today', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const fn = routes[name] || renderToday;
@@ -445,7 +459,7 @@ setInterval(() => {
 function startSession(day) {
   if (db.session && !confirm('Devam eden bir antrenman var. Onu bitirmeden yenisini başlatmak ister misin?')) { location.hash = '#/workout'; return; }
   for (const k in drafts) delete drafts[k];
-  db.session = { id: uid(), start: Date.now(), key: day?.key || 'free', name: day?.name || 'Serbest antrenman', items: (day?.items || []).map(i => ({ exId: i.exId, sets: i.sets, min: i.min, max: i.max })), cur: 0 };
+  db.session = { id: uid(), start: Date.now(), key: day?.key || 'free', name: day?.name || 'Serbest antrenman', items: (day?.items || []).map(i => ({ exId: i.exId, sets: deloadOn() ? Math.max(2, Math.round(i.sets * 0.6)) : i.sets, min: i.min, max: i.max })), cur: 0, ...(deloadOn() ? { deload: true } : {}) };
   save();
   location.hash = '#/workout';
 }
@@ -822,7 +836,7 @@ function renderToday() {
   }
 
   // 2) Hafta ve günün hedefleri
-  html += weekBlock(today) + nutritionSummary(m, st, today);
+  html += weekBlock(today) + coachCard() + nutritionSummary(m, st, today);
   if (!db.settings.reminderHint && db.workouts.length) html += `<div class="slim" id="rm-hint"><div class="ic" style="background:var(--fire-soft);color:var(--fire)">${icon('calendar')}</div>
     <a class="grow" href="#/reminders"><b>Antrenman günlerini hatırlatayım mı?</b><span>Takvimine bildirimli etkinlik ekle</span></a><button class="ibtn" id="rm-x" aria-label="Kapat">${icon('x')}</button></div>`;
   html += backupReminder();
@@ -2373,6 +2387,90 @@ function renderReport(kind = 'week', off = '0') {
   $$('.seg button', view).forEach(btn => btn.addEventListener('click', () => location.replace(`#/report/${btn.dataset.k}/0`)));
 }
 
+// ═════════════════════════ Akıllı koç
+const TONE = { violet: ['var(--accent-soft)', 'var(--violet)'], danger: ['rgba(255,107,129,.14)', 'var(--danger)'], warn: ['rgba(255,194,75,.14)', 'var(--warn)'], blue: ['var(--blue-soft)', 'var(--blue)'], sun: ['var(--fire-soft)', 'var(--fire)'], good: ['rgba(62,224,166,.14)', 'var(--good)'] };
+const COACH_IC = { down: 'down', balance: 'swap' };
+function coachCard() {
+  if (!db.sets.length) return '';
+  const c = coach(), n = c.insights.length, wd = new Date().getDay();
+  if (!n && wd > 1) return '';
+  const top = c.insights[0], [bg, col] = TONE[top?.tone] || TONE.violet;
+  return `<a class="slim coach-slim" href="#/coach"><div class="ic" style="background:${bg};color:${col}">${icon(top ? COACH_IC[top.kind] || top.icon : 'bulb')}</div>
+    <div class="grow"><b>${top ? esc(top.title) : 'Haftalık koç özetin hazır'}</b><span>${top ? (n > 1 ? `Koç · ${n - 1} öneri daha` : 'Koç · ayrıntıyı gör') : 'Geçen haftan nasıl geçti, bak'}</span></div>${icon('chev', 'chev')}</a>`;
+}
+function renderCoach() {
+  setHeader('Koç', { back: true, always: true });
+  const today = dayKey();
+  if (!db.sets.length) {
+    view.innerHTML = pageHead('Akıllı koç', 'Önce biraz veri lazım') + emptyBox('bulb', 'Henüz antrenman kaydı yok', 'Birkaç antrenman kaydettiğinde koç; takıldığın hareketleri, az çalışan bölgeleri ve dinlenme ihtiyacını burada gösterir.');
+    return;
+  }
+  const c = coach(), m = metrics();
+  const d7 = n => dayKey(new Date(Date.now() - n * 864e5));
+  const st = periodStats(d7(6), today), pv = periodStats(d7(13), d7(7));
+  const goal = db.profile.days || 3;
+  const delta = (x, y) => (!y ? '' : Math.abs(x - y) / y < 0.01 ? '<span class="delta">=</span>' : `<span class="delta ${x > y ? 'up' : 'down'}">${x > y ? '▲' : '▼'} %${fmtInt((Math.abs(x - y) / y) * 100)}</span>`);
+  const met = (lbl, val, unit, note) => `<div class="metric"><div class="lbl">${lbl}</div><b class="num">${val}${unit ? `<small>${unit}</small>` : ''}</b><div class="note">${note || ''}</div></div>`;
+  let protDays = 0, logDays = 0;
+  if (m) for (let i = 0; i < 7; i++) { const f = db.food[d7(i)]; if (f?.kcal > 0 || f?.protein > 0) { logDays++; if (f.protein >= m.protein * 0.9) protDays++; } }
+
+  // İyi gidenler
+  const good = [];
+  if (st.days >= goal) good.push(`Haftalık hedefini tutturdun: son 7 günde ${st.days} aktif gün`);
+  if (st.prs.length) good.push(`${st.prs.length} rekor kırdın`);
+  for (const t of c.ups.slice(0, 3)) good.push(`${t.ex.name} yükseliyor${t.pct >= 1 ? `: +%${fmtInt(t.pct)}` : ''}`);
+  if (logDays >= 4 && protDays >= logDays - 1) good.push(`Protein hedefini ${protDays}/${logDays} gün tutturdun`);
+  const s = streakInfo();
+  if (s.cur >= 3) good.push(`${s.cur} haftalık seri sürüyor`);
+  const focus = c.insights.slice(0, 3);
+
+  const ins = i => { const [bg, col] = TONE[i.tone] || TONE.violet; return `<div class="ins"><div class="ins-h"><div class="ic" style="background:${bg};color:${col}">${icon(COACH_IC[i.kind] || i.icon)}</div><b>${esc(i.title)}</b></div>
+    <p>${esc(i.text)}</p><div class="ins-a">${i.action ? `<button class="btn sm" data-act="${i.action}" data-delta="${i.delta || 0}">${esc(i.actionLabel)}</button>` : ''}
+    ${i.exId ? `<a class="btn sm ghost" href="#/ex/${encodeURIComponent(i.exId)}">İlerlemeyi gör</a>` : ''}${i.alt ? `<button class="btn sm ghost" data-alt="${esc(i.exId)}">Benzer hareketler</button>` : ''}
+    ${i.region ? `<a class="btn sm ghost" href="#/lib/${i.region}">${esc(REGION_BY_ID[i.region].name)} hareketleri</a>` : ''}</div></div>`; };
+
+  const vol = c.vol, k = c.kcal;
+  const volHTML = `<div class="sec"><h2>Haftalık kas hacmi</h2><span class="faint small">son ${vol.weeks} hafta ort.</span></div><div class="card">${Object.entries(vol.per).map(([id, v]) => {
+    const color = v.avg >= v.goal[0] && v.avg <= v.goal[1] ? 'var(--good)' : v.avg > v.goal[1] ? 'var(--blue)' : v.avg >= v.goal[0] * 0.7 ? 'var(--warn)' : 'var(--danger)';
+    return `<div class="track-row"><div class="top"><b>${REGION_BY_ID[id].name}</b><span>${fmtN(v.avg)} set · hedef ${v.goal[0]}–${v.goal[1]}</span></div>
+      <div class="bar"><i style="width:${clamp((v.avg / v.goal[1]) * 100, v.avg ? 4 : 0, 100)}%;background:${color}"></i></div></div>`; }).join('')}
+    <div class="tip" style="margin-top:14px">${icon('info')}<span class="small muted">Ana kas 1 set, yardımcı kas yarım set sayılır (ör. bench press göğse 1, tricepse 0,5).</span></div></div>`;
+  const adj = db.profile.kcalAdj || 0;
+  const kcalHTML = !m ? '' : `<div class="sec"><h2>Kalori ayarı</h2></div><div class="card"><div class="track-row"><div class="top"><b>Günlük hedef</b><span>${fmtInt(m.goalKcal)} kcal${adj ? ` · koç ayarı ${adj > 0 ? '+' : ''}${adj}` : ''}</span></div></div>
+    <p class="small muted" style="margin:8px 0 0">${!k?.ready ? (k?.need === 'adj' ? 'Hedef yeni ayarlandı. Sonucu görmek için 2 hafta boyunca haftada en az 1–2 kez tartıl; sonra yeniden değerlendiririm.' : `Kilo eğilimini okumak için en az 2 haftaya yayılmış 3 tartı gerekiyor (şu an ${k?.entries || 0}). Haftada 1–2 kez, sabah aç karnına tartılıp Profil'den kaydet.`)
+      : k.delta ? `Kilon haftada ${k.perWeek > 0 ? '+' : ''}${fmtN(k.perWeek, 2)} kg değişiyor; yukarıdaki öneriyi uygulayabilirsin.`
+      : `Kilon haftada ${k.perWeek > 0 ? '+' : ''}${fmtN(k.perWeek, 2)} kg değişiyor; hedef hızındasın, kalori hedefin yerinde.`}${k?.realTdee ? ` Kayıtlarına göre gerçek günlük harcaman yaklaşık ${fmtInt(k.realTdee)} kcal (formül tahmini ${fmtInt(m.tdee)}).` : ''}</p>
+    ${adj ? '<button class="lnk small" id="kcal-reset" style="margin-top:10px">Koç ayarını sıfırla</button>' : ''}</div>`;
+
+  view.innerHTML = pageHead('Akıllı koç', 'Son 7 günün özeti') + `
+    <div class="metric-grid">
+      ${met('Aktif gün', `${st.days}<small> / ${goal}</small>`, '', st.days >= goal ? '<span class="delta up">hedef tamam</span>' : `${goal - st.days} gün eksik`)}
+      ${met('Çalışma seti', st.sets, '', delta(st.sets, pv.sets))}
+      ${met('Toplam kaldırılan', st.vol >= 10000 ? fmtN(st.vol / 1000, 1) : fmtInt(st.vol), st.vol >= 10000 ? 't' : 'kg', delta(st.vol, pv.vol))}
+      ${m && logDays >= 3 ? met('Protein hedefi', `${protDays}<small> / ${logDays} gün</small>`, '', 'kayıt girilen günler') : met('Rekor', st.prs.length, '', 'son 7 gün')}
+    </div>
+    ${good.length ? `<div class="sec"><h2>İyi gidenler</h2></div><div class="card coach-good">${good.map(g => `<div>${icon('check')}<span>${esc(g)}</span></div>`).join('')}</div>` : ''}
+    ${focus.length ? `<div class="sec"><h2>Bu hafta odaklan</h2></div><div class="card coach-focus">${focus.map((f, i) => `<div><i>${i + 1}</i><span>${esc(f.title)}</span></div>`).join('')}</div>` : ''}
+    <div class="sec"><h2>Öneriler</h2>${c.insights.length ? `<span class="pill accent">${c.insights.length}</span>` : ''}</div>
+    ${c.insights.length ? c.insights.map(ins).join('') : `<div class="card coach-good"><div>${icon('check')}<span>Şu an düzeltilecek bir şey görünmüyor. Aynı şekilde devam et; plato, dengesizlik ya da yorgunluk belirtisi olursa burada haber veririm.</span></div></div>`}
+    ${volHTML}${kcalHTML}
+    <div class="faint small" style="text-align:center;margin:16px 8px 0">Koç yalnızca bu telefondaki kayıtlarını kullanır; hiçbir veri dışarı gönderilmez. Öneriler genel antrenman bilimine dayanır, sağlık sorununda doktoruna danış.</div>`;
+
+  const again = () => { const y = scrollY; renderCoach(); scrollTo(0, y); };
+  $$('[data-act]', view).forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.act;
+    if (a === 'deload-start') { db.settings.deloadStart = today; db.settings.deloadUntil = d7(-6); toast('Hafif hafta başladı: 7 gün', 'moon'); }
+    if (a === 'deload-stop') { db.settings.deloadUntil = d7(1); toast('Hafif hafta bitti'); }
+    if (a === 'kcal-apply') { db.profile.kcalAdj = (db.profile.kcalAdj || 0) + (+b.dataset.delta || 0); db.profile.kcalAdjDate = today; toast('Kalori hedefi güncellendi', 'fork'); }
+    save(); again();
+  }));
+  $('#kcal-reset')?.addEventListener('click', () => { delete db.profile.kcalAdj; delete db.profile.kcalAdjDate; save(); again(); });
+  $$('[data-alt]', view).forEach(b => b.addEventListener('click', () => {
+    const ex = getEx(b.dataset.alt), alt = alternatives(ex), list = [...alt.same, ...alt.other].slice(0, 8);
+    openSheet(`<div class="sheet-title">${esc(ex.name)} yerine</div><div class="list">${list.map(e => `<a class="item" href="#/ex/${encodeURIComponent(e.id)}">${thumb(e)}<div class="grow"><div class="name">${esc(e.name)}</div><div class="meta">${esc(subName(e.region, e.sub) || REGION_BY_ID[e.region]?.name || '')}</div></div>${icon('chev', 'chev')}</a>`).join('')}</div>`);
+  }));
+}
+
 // ═════════════════════════ Sesli rehber (Türkçe)
 let trVoice = null;
 function pickVoice() {
@@ -3082,6 +3180,7 @@ function renderHist() {
     ${low.length ? `<div class="tip" style="margin-top:14px">${icon('bulb')}<span class="small muted">${esc(low.join(', '))} bu hafta az çalıştı. Dengeli gelişim için bölge başına haftada 10–20 set önerilir.</span></div>` : ''}</div>` : '';
 
   view.innerHTML = pageHead(`${dates.length} gün`, 'Geçmiş') + `
+    <a class="slim coach-slim" href="#/coach" style="margin:0 0 10px"><div class="ic">${icon('bulb')}</div><div class="grow"><b>Akıllı koç</b><span>Haftalık özet, plato ve denge önerileri</span></div>${icon('chev', 'chev')}</a>
     <div class="hist-links"><a href="#/report/week/0">${icon('bars')}<b>Haftalık rapor</b></a><a href="#/report/month/0">${icon('calendar')}<b>Aylık rapor</b></a><a href="#/records">${icon('trophy')}<b>Rekorlar</b></a><a href="#/recap">${icon('bolt')}<b>Yıl özeti</b></a></div>
     <div class="stats3">
       <div class="card"><b class="num">${thisWeek}</b><span>Bu hafta</span></div>
