@@ -12252,3 +12252,7 @@ export const VIDEO_MB = 62;
 export const EX_BY_ID = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
 for (const [a, b] of Object.entries(ALIAS)) EX_BY_ID[a] = EX_BY_ID[b];
 export const REGION_BY_ID = Object.fromEntries(REGIONS.map(r => [r.id, r]));
+
+// Hareket çizimleri (RepDB): art/<kimlik>-<kare>.webp
+import { ART } from './art.js';
+for (const e of EXERCISES) if (ART[e.id]) e.art = [...Array(ART[e.id])].map((_, i) => `art/${e.id}-${i}.webp`);

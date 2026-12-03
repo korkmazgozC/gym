@@ -155,6 +155,7 @@ function getEx(id) {
   const c = db.custom.find(x => x.id === id);
   return c ? { ...c, custom: true } : null;
 }
+const artOf = ex => ex?.art || (ex?.animFrom && EX_BY_ID[ex.animFrom]?.art) || null;
 const animOf = ex => (ex?.img ? ex : ex?.animFrom ? EX_BY_ID[ex.animFrom] || null : null);
 const working = sets => sets.filter(s => !s.warm);
 const setsOf = exId => db.sets.filter(s => s.exId === exId);
@@ -385,7 +386,8 @@ addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 30),
 
 
 function thumb(ex) {
-  const a = animOf(ex);
+  const a = animOf(ex), art = artOf(ex);
+  if (art) return `<div class="thumb art"><img src="${art.at(-1)}" alt="" loading="lazy">${a?.videos ? `<span class="vid"><svg viewBox="0 0 10 10"><path d="M2 1v8l7-4z"/></svg></span>` : ''}</div>`;
   if (!a) return `<div class="badge">${esc((ex?.name || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr-TR'))}</div>`;
   return `<div class="thumb"><img src="${a.videos?.[0]?.poster || a.img[1]}" alt="" loading="lazy">${a.videos ? `<span class="vid"><svg viewBox="0 0 10 10"><path d="M2 1v8l7-4z"/></svg></span>` : ''}</div>`;
 }
@@ -1252,15 +1254,18 @@ function mountMedia(box, anim) {
     pick(0);
     return () => { alive = false; video.pause(); video.removeAttribute('src'); urls.forEach(u => URL.revokeObjectURL(u)); };
   }
-  box.innerHTML = `<div class="media">
+  const single = anim.img.length < 2;
+  box.innerHTML = `<div class="media ${anim.art ? 'art' : ''}">
     <img class="ph" src="${anim.img[0]}" alt="">
-    <img class="ph ph1" src="${anim.img[1]}" alt="">
-    <div class="media-ctl">
+    ${single ? '' : `<img class="ph ph1" src="${anim.img[1]}" alt="">`}
+    ${anim.art ? '<span class="credit glass">Çizim: RepDB</span>' : ''}
+    ${single ? '' : `<div class="media-ctl">
       <button class="mbtn glass" id="m-play" aria-label="Durdur">${icon('pause')}</button>
       <span class="grow"></span>
       <span class="mseg glass"><b data-f="0" class="on">Başlangıç</b><b data-f="1">Bitiş</b></span>
-    </div>
+    </div>`}
   </div>`;
+  if (single) return () => {};
   const photo = $('.media', box), playBtn = $('#m-play', photo);
   let frame = 0, playing = true, timer = null;
   const setFrame = f => {
@@ -1289,21 +1294,26 @@ function mount3D(stage, fig, onFail) {
   return () => { dead = true; stop(); };
 }
 function mountExMedia(box, ex, anim) {
-  const fig = gymFig(ex);
-  if (!fig) return anim ? mountMedia(box, anim) : () => {};
-  let stop = () => {}, speed = 1, mode = anim && db.settings.exView === 'media' ? 'media' : '3d';
+  const fig = gymFig(ex), art = artOf(ex);
+  // Sekmeler: Çizim (varsayılan) · Video (ya da çizim yoksa Fotoğraf) · 3D
+  const media = anim && (anim.videos || !art) ? anim : null;
+  const tabs = [art && ['art', 'Çizim'], media && ['media', media.videos ? 'Video' : 'Fotoğraf'], fig && ['3d', '3D']].filter(Boolean);
+  if (!tabs.length) return () => {};
+  if (tabs.length === 1 && tabs[0][0] !== '3d') return mountMedia(box, art ? { img: art, art: true } : media);
+  let stop = () => {}, speed = 1, mode = tabs.some(t => t[0] === db.settings.exTab) ? db.settings.exTab : tabs[0][0];
   box.innerHTML = `<div class="exm"><div class="exm-body"></div>
-    <div class="fig-ctl left exm-tabs"><button class="glass" data-m="3d">3D</button>${anim ? `<button class="glass" data-m="media">${anim.videos ? 'Video' : 'Fotoğraf'}</button>` : ''}</div></div>`;
+    <div class="fig-ctl left exm-tabs">${tabs.length > 1 ? tabs.map(([k, n]) => `<button class="glass" data-m="${k}">${n}</button>`).join('') : ''}</div></div>`;
   const body = $('.exm-body', box);
   const show = m => {
     stop(); mode = m;
     $$('.exm-tabs button', box).forEach(b => b.classList.toggle('on', b.dataset.m === m));
-    if (m === 'media') { stop = mountMedia(body, anim); return; }
+    if (m === 'art') { stop = mountMedia(body, { img: art, art: true }); return; }
+    if (m === 'media') { stop = mountMedia(body, media); return; }
     body.innerHTML = `<div class="fig-card is3d gym3d"><div class="fig-stage"></div><div class="fig-ctl"><button class="glass ${speed === 1 ? 'on' : ''}" data-sp="1">Normal</button><button class="glass ${speed !== 1 ? 'on' : ''}" data-sp="0.5">Yavaş</button></div></div>`;
-    stop = mount3D($('.fig-stage', body), { ...fig, dur: (fig.dur || 1.7) / speed }, () => (anim ? show('media') : (body.innerHTML = '')));
+    stop = mount3D($('.fig-stage', body), { ...fig, dur: (fig.dur || 1.7) / speed }, () => (tabs.length > 1 ? show(tabs[0][0]) : (body.innerHTML = '')));
     $$('[data-sp]', body).forEach(b => b.addEventListener('click', () => { speed = +b.dataset.sp; show('3d'); }));
   };
-  $$('.exm-tabs button', box).forEach(b => b.addEventListener('click', () => { db.settings.exView = b.dataset.m; save(); show(b.dataset.m); }));
+  $$('.exm-tabs button', box).forEach(b => b.addEventListener('click', () => { db.settings.exTab = b.dataset.m; save(); show(b.dataset.m); }));
   show(mode);
   return () => stop();
 }
@@ -3016,7 +3026,7 @@ function renderEx(id) {
   const inSession = db.session?.items.some(i => i.exId === ex.id);
   setHeader(ex.name, { back: true, always: true, action: ex.custom ? `<button class="top-btn danger" id="del-ex">Sil</button>` : '' });
   view.innerHTML = `
-    <div id="media">${anim || gymFig(ex) ? '' : `<div class="card empty" style="margin-top:6px"><div class="ic">${icon('dumbbell')}</div>Bu hareket için görsel seçilmedi.</div>`}</div>
+    <div id="media">${anim || gymFig(ex) || artOf(ex) ? '' : `<div class="card empty" style="margin-top:6px"><div class="ic">${icon('dumbbell')}</div>Bu hareket için görsel seçilmedi.</div>`}</div>
     <div class="ex-head">
       <h1>${esc(ex.name)}</h1>${ex.alt && ex.alt !== ex.name ? `<div class="muted" style="margin-top:2px">${esc(ex.alt)}</div>` : ''}
       <div class="ex-tags" style="margin-top:10px">
@@ -3593,6 +3603,7 @@ function renderCredits() {
   view.innerHTML = pageHead('Lisanslar ve teşekkür', 'Kaynaklar') + `
     <div class="card">
       ${row('Egzersiz videoları', `${videoCount()} video, ${EXERCISES.filter(e => e.videos).length} hareket. Yazar: Goulart, ${L('https://wger.de', 'wger.de')}. Lisans: ${L('https://creativecommons.org/licenses/by-sa/4.0/deed.tr', 'CC BY-SA 4.0')}. Değişiklikler: 12 saniyeye kısaltıldı, 540p H.264'e dönüştürüldü, kapak görseli eklendi. Değiştirilmiş videolar da aynı lisansla paylaşılır.`)}
+      ${row('Hareket çizimleri', `${EXERCISES.filter(e => e.art).length} hareket. Exercise data by RepDB (${L('https://repdb.co', 'repdb.co')}). Ücretsiz sürüm, uygulama içi kullanım lisansı.`)}
       ${row('Egzersiz ve esneme fotoğrafları', `${L('https://github.com/yuhonas/free-exercise-db', 'free-exercise-db')} (yuhonas). Lisans: ${L('https://unlicense.org', 'Unlicense')} (kamu malı). 720 piksele küçültüldü.`)}
       ${row('Hareket çizimleri ve vücut haritası', 'Bu uygulama için çizildi (tenis vuruşları, pilates hareketleri, reformer, ön/arka vücut haritası).')}
       ${row('3D insan modeli', `${L('https://quaternius.com', 'Quaternius')} · Universal Base Characters. Lisans: ${L('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0')} (kamu malı). Hareket pozları ve kas vurguları bu uygulama için hazırlandı.`)}
@@ -3636,7 +3647,7 @@ function renderSettings() {
     </div>
     <div class="sec"><h2>Kaynaklar</h2></div>
     <div class="card small muted" style="line-height:1.6">
-      Videolar wger (CC BY-SA 4.0), fotoğraflar free-exercise-db (kamu malı).
+      Hareket çizimleri: Exercise data by RepDB (repdb.co). Videolar wger (CC BY-SA 4.0), fotoğraflar free-exercise-db (kamu malı).
       <a class="link-row" href="#/credits" style="padding:10px 0 0;min-height:0"><div class="grow" style="font-weight:600;color:var(--text)">Tüm kaynaklar ve lisanslar</div>${icon('chev', 'chev')}</a>
     </div>
     <div style="margin-top:22px"><button class="btn danger" id="b-reset">Tüm verileri sil</button></div>

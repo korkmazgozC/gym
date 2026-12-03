@@ -129,6 +129,7 @@ python -m http.server 8765
 ## Görseller ve lisanslar
 
 - **Videolar** (`vid/`): Goulart, [wger.de](https://wger.de) — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 12 saniyeye kısaltıldı ve 540p H.264'e dönüştürüldü.
+- **Hareket çizimleri** (`art/`): Exercise data by RepDB ([repdb.co](https://repdb.co)) — ücretsiz sürüm, uygulama içi kullanım lisansı. Bu görseller RepDB'ye aittir; bu depodan ayrı bir veri seti olarak yeniden dağıtılamaz ve yapay zekâ eğitiminde kullanılamaz. `tools/repdb.py` ile eşleştirildi.
 - **Fotoğraflar** (`img/`): [free-exercise-db](https://github.com/yuhonas/free-exercise-db) — Unlicense (kamu malı). 720 px'e küçültüldü.
 - **Besin değerleri:** [USDA FoodData Central](https://fdc.nal.usda.gov) SR Legacy — kamu malı (CC0). Türk yemekleri bu malzeme değerleriyle tariften hesaplanmıştır.
 - **Barkodlu ürün verileri:** [Open Food Facts](https://world.openfoodfacts.org) — [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Uygulama içinde çevrimiçi sorgulanır.

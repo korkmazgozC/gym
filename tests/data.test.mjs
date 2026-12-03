@@ -22,6 +22,11 @@ test('hareket fotoğrafları diskte var', () => {
   const missing = EXERCISES.flatMap(e => (e.img || []).filter(p => !existsSync(new URL(p, root))));
   assert.deepEqual(missing, []);
 });
+test('hareket çizimleri diskte var', () => {
+  const withArt = EXERCISES.filter(e => e.art);
+  assert.ok(withArt.length > 200);
+  assert.deepEqual(withArt.flatMap(e => e.art.filter(p => !existsSync(new URL(p, root)))), []);
+});
 test('3D pozlar: her biri var olan bir harekete ait, en az iki poz ve sayısal açılar', () => {
   const ids = new Set(EXERCISES.map(e => e.id));
   for (const [id, f] of Object.entries(GYM_FIGS)) {

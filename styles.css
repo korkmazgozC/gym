@@ -1219,3 +1219,9 @@ body.focus #rest { bottom: calc(var(--bottom) + 14px); }
 .lv.intermediate { background: var(--warn); }
 .lv.expert { background: var(--danger); }
 .lv-chips { margin-top: 8px; }
+
+/* Hareket çizimleri (RepDB): kare, açık mavi zemin */
+.media.art { background: #d8f1fd; aspect-ratio: 4 / 3; cursor: default; }
+.media.art .credit { color: rgba(20,40,60,.7); background: rgba(255,255,255,.55); }
+.thumb.art { width: 52px; height: 52px; background: #d8f1fd; }
+.thumb.art img { object-fit: cover; }
