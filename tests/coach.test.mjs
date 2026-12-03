@@ -59,3 +59,13 @@ test('analiz: öneriler öncelik sırasında ve her birinin başlığı var', ()
   assert.ok(a.insights.every((x, i, l) => x.title && x.text && (!i || l[i - 1].pri >= x.pri)));
   assert.equal(a.insights[0].kind, 'down');
 });
+
+test('ilk 8 haftada plato ve hafif hafta uyarısı verilmez, sonrasında verilir', () => {
+  const ctx = { getEx: id => EX_BY_ID[id], score: (ex, s) => e1(s), today, regionName: id => REGION_BY_ID[id]?.name || id };
+  const mk = weeks => ({ sets: series('bench', Array(weeks).fill(80)), weights: [], food: {}, profile: { goal: 'maintain' }, settings: {} });
+  const young = analyze(mk(7), ctx), old = analyze(mk(10), ctx);
+  assert.equal(young.novice, true);
+  assert.equal(young.insights.filter(i => i.kind === 'plateau' || i.kind === 'deload').length, 0);
+  assert.equal(old.novice, false);
+  assert.ok(old.insights.some(i => i.kind === 'plateau'));
+});

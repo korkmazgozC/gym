@@ -14,7 +14,7 @@ test('hareket kimlikleri benzersiz, bölge / alt grup / ekipman / seviye geçerl
     assert.ok(e.name && regions.has(e.region), e.id + ': bölge');
     if (e.sub) assert.ok(SUBS[e.region]?.some(s => s[0] === e.sub), e.id + ': alt grup ' + e.sub);
     if (e.equip) assert.ok(eq.has(e.equip), e.id + ': ekipman ' + e.equip);
-    if (e.level) assert.ok(['beginner', 'intermediate', 'expert'].includes(e.level), e.id + ': seviye');
+    assert.ok(['beginner', 'intermediate', 'expert'].includes(e.level), e.id + ': seviye');
     assert.ok(!e.type || ['weight', 'bodyweight', 'time'].includes(e.type), e.id + ': tür');
   }
 });
@@ -49,4 +49,10 @@ test('çevrimdışı önbellek listesi diskteki dosyalarla uyumlu', () => {
   const files = [...shell.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]).filter(Boolean);
   assert.ok(files.includes('app.js') && files.includes('core.js') && files.includes('util.js') && files.includes('icons.js') && files.includes('coach.js') && files.includes('backup.js'));
   assert.deepEqual(files.filter(f => !existsSync(new URL(f, root))), []);
+});
+test('seviye etiketleri: temel serbest ağırlık hareketleri orta, olimpik kaldırışlar ileri, makineler başlangıç', async () => {
+  const { EX_BY_ID } = await import('../exercises.js');
+  for (const id of ['squat', 'bench', 'deadlift', 'pullup', 'ohp', 'bulgarian']) assert.equal(EX_BY_ID[id].level, 'intermediate', id);
+  for (const id of ['snatch', 'clean-jerk', 'pistol-squat', 'dragon-flag']) assert.equal(EX_BY_ID[id].level, 'expert', id);
+  for (const id of ['leg-press', 'lat-pulldown', 'chest-press', 'pushup', 'plank']) assert.equal(EX_BY_ID[id].level, 'beginner', id);
 });

@@ -12256,3 +12256,16 @@ export const REGION_BY_ID = Object.fromEntries(REGIONS.map(r => [r.id, r]));
 // Hareket çizimleri (RepDB): art/<kimlik>-<kare>.webp
 import { ART } from './art.js';
 for (const e of EXERCISES) if (ART[e.id]) e.art = [...Array(ART[e.id])].map((_, i) => `art/${e.id}-${i}.webp`);
+
+// Seviye düzeltmeleri: kaynak verideki etiketler tutarsızdı (ör. barfiks ve squat "başlangıç", bulgarian "ileri").
+// Ölçüt — Başlangıç: makine, kablo, basit dambıl ve vücut ağırlığı. Orta: serbest ağırlıkla temel bileşik hareketler,
+// kendi vücudunu çekme/itme, denge isteyen tek taraflı hareketler. İleri: olimpik kaldırışlar ve ileri jimnastik becerileri.
+const LEVEL_FIX = {
+  intermediate: 'bench incline-bench decline-bench bb-row tbar-row squat ohp upright-row skull-crusher close-grip-bench pullup chinup dips-triceps decline-pushup kb-front-squat hanging-leg-raise bulgarian front-squat push-press copenhagen-plank',
+  expert: 'sissy-squat windshield-wiper hang-power-clean turkish-getup',
+  beginner: 'calf-raise rear-lunge step-up db-shoulder-press ab-machine face-pull vbar-pulldown plate-raise russian-twist decline-crunch donkey-calf single-leg-press plank-shoulder-tap high-cable-curl spider-curl preacher-hammer-curl lying-db-ext one-arm-cable-row cable-hammer assisted-pullup hip-adduction standing-leg-curl smith-squat',
+};
+for (const [lv, ids] of Object.entries(LEVEL_FIX)) for (const id of ids.split(' ')) {
+  if (!EX_BY_ID[id]) throw new Error('LEVEL_FIX: bilinmeyen hareket ' + id);
+  EX_BY_ID[id].level = lv;
+}

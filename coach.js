@@ -103,18 +103,23 @@ export function analyze(db, { getEx, score, today, regionName, metrics = null })
   for (const [id, ss] of byEx) { const ex = getEx(id); if (!ex) continue; const t = exerciseTrend(ss, s => score(ex, s), today); if (t) trends.push({ ex, ...t }); }
   const downs = trends.filter(t => t.state === 'down'), plats = trends.filter(t => t.state === 'plateau').sort((a, b) => b.stuck - a.stuck), ups = trends.filter(t => t.state === 'up').sort((a, b) => b.pct - a.pct);
   const goal = db.profile.goal, st = db.settings;
+  // İlk 8 hafta: yeni başlayan (ya da uygulamaya yeni geçen) için eşikler yumuşak.
+  // Bu dönemde ilerleme dalgalıdır; plato ve hafif hafta uyarısı erken olur, haftalık set hedefi de yarısıdır.
+  const first = sets.reduce((m, s) => (!m || s.date < m ? s.date : m), null);
+  const novice = !first || gap(first, today) < 56;
+  const minSets = v => (novice ? Math.ceil(v.goal[0] / 2) : v.goal[0]);
 
   const dl = deload(sets, today, { lastDeload: st.deloadStart || null, downs: downs.length });
   const active = !!(st.deloadUntil && st.deloadUntil >= today);
   if (active) out.push({ id: 'deload-on', kind: 'deload', pri: 100, icon: 'moon', tone: 'violet', title: `Hafif hafta sürüyor · ${gap(today, st.deloadUntil) + 1} gün kaldı`,
     text: 'Antrenmanlarda set sayısı azaltıldı ve ağırlıklar %10 hafifletildi. Tekniğe odaklan, tükenişe gitme; haftaya daha güçlü döneceksin.', action: 'deload-stop', actionLabel: 'Hafif haftayı bitir' });
-  else if (dl.need) out.push({ id: 'deload', kind: 'deload', pri: 95, icon: 'moon', tone: 'violet', title: 'Hafif hafta zamanı',
+  else if (dl.need && !novice) out.push({ id: 'deload', kind: 'deload', pri: 95, icon: 'moon', tone: 'violet', title: 'Hafif hafta zamanı',
     text: `${dl.streak} haftadır aralıksız tam yükle çalışıyorsun${downs.length >= 2 ? ` ve ${downs.length} harekette güç düşüyor` : dl.hard ? ` ve setlerin ortalama zorluğu ${fmt(dl.rpe)} (çok yüksek)` : ''}. Bir hafta boyunca setleri azaltıp ağırlıkları %10 hafifletmek eklemleri ve sinir sistemini toparlar; çoğu kişi ardından rekor kırar.`,
     action: 'deload-start', actionLabel: 'Hafif haftayı başlat' });
 
   for (const t of downs) out.push({ id: 'down-' + t.ex.id, kind: 'down', pri: 80 + Math.min(10, t.drop), icon: 'trend', tone: 'danger', exId: t.ex.id, title: `${t.ex.name}: güç düşüyor`,
     text: `Son 3 seansta en iyi setin önceki zirvenin %${fmt(t.drop, 0)} altında. ${goal === 'lose' ? 'Kalori açığında küçük düşüşler normaldir; proteinini ve uykunu koru. ' : 'Uyku, beslenme ve dinlenme günlerini gözden geçir. '}Bir sonraki seansta ağırlığı %10 düşür, temiz tekrarlarla yeniden yüksel.` });
-  for (const t of plats.slice(0, 6)) {
+  for (const t of novice ? [] : plats.slice(0, 6)) {
     const r = t.lastSet.r, heavy = r <= 8;
     out.push({ id: 'plat-' + t.ex.id, kind: 'plateau', pri: 60 + Math.min(15, t.stuck * 2), icon: 'pause', tone: 'warn', exId: t.ex.id, title: `${t.ex.name}: ${t.weeks} haftadır aynı seviyede`,
       text: `${t.stuck} seanstır önceki en iyini geçemedin. ${heavy ? `2–3 hafta boyunca ağırlığı %10 düşürüp ${r + 3}–${r + 5} tekrar çalış` : `2–3 hafta boyunca ağırlığı artırıp ${Math.max(4, r - 5)}–${Math.max(6, r - 3)} tekrar çalış`}, sonra eski aralığına dön. Olmazsa benzer bir hareketle değiştir.`, alt: true });
@@ -122,9 +127,9 @@ export function analyze(db, { getEx, score, today, regionName, metrics = null })
 
   const vol = volume(sets, getEx, today);
   if (vol.days >= 14 && sets.some(s => gap(s.date, today) <= 14)) {
-    const low = Object.entries(vol.per).filter(([, v]) => v.avg < v.goal[0] * 0.7).sort((a, b) => a[1].avg / a[1].goal[0] - b[1].avg / b[1].goal[0]);
+    const low = Object.entries(vol.per).filter(([, v]) => v.avg < minSets(v) * 0.7).sort((a, b) => a[1].avg / a[1].goal[0] - b[1].avg / b[1].goal[0]);
     for (const [id, v] of low.slice(0, 3)) out.push({ id: 'low-' + id, kind: 'low', pri: 50 + (1 - v.avg / v.goal[0]) * 15, icon: 'bars', tone: 'blue', region: id, title: `${regionName(id)}: haftada ${fmt(v.avg)} set, az kalıyor`,
-      text: `Kas gelişimi için hedef haftada en az ${v.goal[0]} set. ${v.avg < 1 ? 'Bu bölgeyi programına ekle' : `Haftaya ${Math.ceil(v.goal[0] - v.avg)} set daha ekle`}: bir antrenmana 1 hareket × 3 set eklemek çoğu zaman yeter.` });
+      text: `${novice ? 'İlk aylarda' : 'Kas gelişimi için'} hedef haftada en az ${minSets(v)} set. ${v.avg < 1 ? 'Bu bölgeyi programına ekle' : `Haftaya ${Math.ceil(minSets(v) - v.avg)} set daha ekle`}: bir antrenmana 1 hareket × 3 set eklemek çoğu zaman yeter.` });
     for (const [id, v] of Object.entries(vol.per).filter(([, v]) => v.avg > v.goal[1] * 1.25)) out.push({ id: 'high-' + id, kind: 'high', pri: 45, icon: 'bars', tone: 'warn', region: id, title: `${regionName(id)}: haftada ${fmt(v.avg)} set, fazla`,
       text: `${v.goal[1]} setin üzeri çoğu kişide ek kazanç getirmez, toparlanmayı zorlaştırır. Birkaç seti az çalıştığın bölgelere kaydır.` });
     const sb = k => vol.sub[k] || 0;
@@ -152,5 +157,5 @@ export function analyze(db, { getEx, score, today, regionName, metrics = null })
     }
   }
   out.sort((a, b) => b.pri - a.pri);
-  return { insights: out, trends, ups, plats, downs, vol, deload: { ...dl, active }, kcal };
+  return { insights: out, novice, trends, ups, plats, downs, vol, deload: { ...dl, active }, kcal };
 }
