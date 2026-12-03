@@ -49,6 +49,32 @@ function setup(gltf) {
   const restLocal = { clavicle_l: bones.clavicle_l.quaternion.clone(), clavicle_r: bones.clavicle_r.quaternion.clone() };
   return { root, bones, meshes, fwdSign, rightSign, rest, chain, restLocal, restPelvis: bones.pelvis.position.clone() };
 }
+// Kavrama: ekipman tutan figürde parmaklar avuca doğru kıvrılır (açık el yerine yumruk).
+// Kıvrılma ekseni dinlenme pozundan hesaplanır: avuç içi aşağı/gövdeye bakar.
+function curlFingers(rig, amt = 1) {
+  const wp = n => rig.bones[n].getWorldPosition(new THREE.Vector3());
+  const body = wp('spine_02');
+  for (const s of ['l', 'r']) {
+    if (!rig.bones[`middle_02_${s}`]) continue;
+    const f = wp(`middle_02_${s}`).sub(wp(`middle_01_${s}`)).normalize();
+    const k = wp(`index_01_${s}`).sub(wp(`pinky_01_${s}`)).normalize();
+    const pn = new THREE.Vector3().crossVectors(f, k).normalize();
+    const toBody = body.clone().sub(wp(`hand_${s}`)); toBody.y -= 0.6;
+    if (pn.dot(toBody) < 0) pn.negate();
+    const bend = (name, ang) => {
+      const b = rig.bones[name]; if (!b) return;
+      const child = b.children.find(c => c.isBone); if (!child) return;
+      const d = child.getWorldPosition(new THREE.Vector3()).sub(b.getWorldPosition(new THREE.Vector3())).normalize();
+      const ax = new THREE.Vector3().crossVectors(d, pn);
+      if (ax.lengthSq() < 1e-6) return;
+      ax.normalize().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert());
+      b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ax, ang * amt));
+      b.updateMatrixWorld(true);
+    };
+    for (const fg of ['index', 'middle', 'ring', 'pinky']) { bend(`${fg}_01_${s}`, 1.05); bend(`${fg}_02_${s}`, 1.35); bend(`${fg}_03_${s}`, 0.8); }
+    bend(`thumb_01_${s}`, 0.35); bend(`thumb_02_${s}`, 0.5); bend(`thumb_03_${s}`, 0.5);
+  }
+}
 function paintHighlight(rig, groups) {
   const gs = (groups || []).filter(g => HL_BONES[g]);
   const glutesOnly = groups?.includes('glutes') && !groups.includes('legs');
@@ -233,14 +259,16 @@ function makeGym(move, rig) {
     for (const s of eq === 'dumbbell1' ? ['r'] : ['l', 'r']) { const d = makeDumbbell(); g.add(d); parts.push(() => d.position.copy(grip(s))); }
   } else if (eq === 'landmine') {
     // Landmine: bir ucu yerde sabit halter; diğer ucu elde
-    const bar = cyl(0.016, 1, M.steel()), pl = cyl(0.17, 0.05, M.plate(), 28), piv = boxm(0.18, 0.06, 0.18, M.dark()); g.add(bar, pl, piv);
+    const bar = cyl(0.016, 1, M.steel()), pl = cyl(0.15, 0.05, M.plate(), 28), piv = boxm(0.18, 0.06, 0.18, M.dark()); g.add(bar, pl, piv);
     const a = new THREE.Vector3();
     parts.push(first => {
       if (first) { a.set(0, 0.05, P('pelvis').z + rig.fwdSign * 1.55); piv.position.set(0, 0.03, a.z); }
       const h = fig.lm === 'both' ? grip('l').add(grip('r')).multiplyScalar(0.5) : grip('r');
       const d = h.clone().sub(a), L = d.length(); d.normalize();
-      span(bar, a, h.clone().addScaledVector(d, 0.12));
-      pl.position.copy(a).addScaledVector(d, L - 0.2); pl.quaternion.setFromUnitVectors(Y, d);
+      // İki elle tutuşta bar ucu avuçlarda biter; plaka göğse ve yüze girmesin diye biraz aşağıda durur
+      const both = fig.lm === 'both';
+      span(bar, a, h.clone().addScaledVector(d, both ? 0.05 : 0.12));
+      pl.position.copy(a).addScaledVector(d, L - (both ? 0.36 : 0.26)); pl.quaternion.setFromUnitVectors(Y, d);
     });
   } else if (eq === 'kettlebell' || eq === 'kettlebell1') {
     const k = new THREE.Group(), pl = M.plate();
@@ -271,6 +299,11 @@ function makeGym(move, rig) {
     const m = cyl(eq === 'band' ? 0.008 : 0.012, 1, eq === 'band' ? M.accent() : M.dark()); g.add(m);
     parts.push(() => span(m, grip('l'), grip('r')));
   }
+  // Kemer squat: kalçadan sarkan ağırlık
+  if (fig.belt) {
+    const line = cyl(0.008, 1, M.steel(), 8), pl = cyl(0.16, 0.09, M.plate(), 28); g.add(line, pl);
+    parts.push(() => { const a = P('pelvis'); a.y -= 0.08; const b = a.clone(); b.y = Math.max(0.06, a.y - 0.42); span(line, a, b); pl.position.copy(b); });
+  }
   // Kablo: makaradan ellerin ortasına uzanan tel + kule
   if (fig.cable) {
     const c = fig.cable;
@@ -291,7 +324,7 @@ function makeGym(move, rig) {
           tower.position.set(a.x + (back ? 0 : Math.sign(a.x) * 0.1), th / 2, a.z + rig.fwdSign * tz * back); pul.position.copy(a);
           if (c.tz) { const beam = boxm(0.06, 0.06, Math.abs(tz) + 0.05, M.dark()); beam.userData.nb = true; beam.position.set(a.x, c.y + 0.06, a.z + rig.fwdSign * tz * back / 2); g.add(beam); }
         }
-        const h = s ? grip(s === 'l' ? 'l' : 'r') : eq ? grip('l').add(grip('r')).multiplyScalar(0.5) : grip('r');
+        const h = c.to === 'foot' ? P('foot_r') : s ? grip(s === 'l' ? 'l' : 'r') : eq ? grip('l').add(grip('r')).multiplyScalar(0.5) : grip('r');
         span(line, a, h);
       });
     }
@@ -419,6 +452,9 @@ export function mountFigure3D(el, move, { onFail, debug } = {}) {
     const gltf = await loader.loadAsync('models/athlete.gltf');
     if (!alive) return;
     const rig = setup(gltf);
+    const holds = (move.eq && !['ball', 'plate', 'plates2', 'wheel'].includes(move.eq)) || move.bars || (move.cable && move.cable.to !== 'foot');
+    const two = move.eq === 'dbmid' || move.lm === 'both';   // iki elle tek ağırlık: yarım kavrama
+    if (move.grip ?? holds) curlFingers(rig, typeof move.grip === 'number' ? move.grip : two ? 0.55 : 1);
     paintHighlight(rig, move.poses[0].hl);
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xffffff, 0x30323a, 1.25));

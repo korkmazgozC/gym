@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- 3D pozları toplu gözden geçirme: her hareketin başlangıç ve bitiş pozu yan yana.
+     Kullanım: tools/figs.html?set=noart|all&from=0&n=15  ya da  ?ids=squat,bench -->
+<meta charset="utf-8"><base href="../">
+<style>
+  html, body { margin: 0; background: #14151f; color: #fff; font: 600 11px/1.2 system-ui, sans-serif; }
+  #grid { display: grid; grid-template-columns: repeat(3, 256px); gap: 4px; padding: 4px; }
+  .cell { background: #1f1f33; border-radius: 8px; overflow: hidden; }
+  .cell canvas { width: 128px; height: 160px; display: inline-block; vertical-align: top; }
+  .cell div { padding: 2px 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #stage { position: fixed; left: -2000px; top: 0; width: 256px; height: 320px; }
+</style>
+<div id="grid"></div><div id="stage"></div>
+<script type="module">
+// Ekran görüntüsü alabilmek için çizim arabelleği korunur
+const gc = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function (t, o) { return gc.call(this, t, t.startsWith('webgl') ? { ...o, preserveDrawingBuffer: true } : o); };
+// Gizli sekmede rAF durur; zamanlayıcıya bağla
+window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16); window.cancelAnimationFrame = clearTimeout;
+const P = new URLSearchParams(location.search);
+const { EXERCISES } = await import('./exercises.js');
+const { GYM_FIGS } = await import('./gymfigs.js?v=' + Date.now());
+const { mountFigure3D } = await import('./figure3d.js?v=' + Date.now());
+let ids = P.get('ids') ? P.get('ids').split(',') : EXERCISES.filter(e => GYM_FIGS[e.id] && (P.get('set') === 'all' || !e.art)).map(e => e.id);
+if (!P.get('ids')) ids = ids.slice(+P.get('from') || 0, (+P.get('from') || 0) + (+P.get('n') || 15));
+if (P.get('big')) document.head.insertAdjacentHTML('beforeend', '<style>#grid{grid-template-columns:repeat(1,760px)}.cell canvas{width:380px;height:475px}#stage{width:512px;height:640px}</style>');
+const BW = P.get('big') ? 1024 : 256, BH = P.get('big') ? 1280 : 320;
+const stage = document.getElementById('stage'), grid = document.getElementById('grid');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shot = async (fig, pose, cv) => {
+  let ok = false;
+  const off = mountFigure3D(stage, { ...fig, poses: [pose, pose], _init: fig.poses[0] }, { debug: () => { ok = true; }, onFail: () => { ok = 'fail'; } });
+  for (let i = 0; i < 200 && !ok; i++) await sleep(50);
+  await sleep(120);
+  const src = stage.querySelector('canvas');
+  if (src) {
+    const f = +P.get('zf') || 1, w = src.width / f, h = src.height / f;
+    cv.getContext('2d').drawImage(src, (+P.get('zx') || 0.5) * src.width - w / 2, (+P.get('zy') || 0.5) * src.height - h / 2, w, h, 0, 0, cv.width, cv.height);
+  }
+  off(); stage.innerHTML = '';
+};
+for (const id of ids) {
+  const fig = GYM_FIGS[id], cell = document.createElement('div'); cell.className = 'cell';
+  cell.innerHTML = `<canvas width="${BW}" height="${BH}"></canvas><canvas width="${BW}" height="${BH}"></canvas><div>${id}</div>`;
+  grid.appendChild(cell);
+  if (!fig) continue;
+  const [a, b] = cell.querySelectorAll('canvas');
+  await shot(fig, fig.poses[0], a); await shot(fig, fig.poses.at(-1), b);
+}
+document.title = 'bitti';
+</script>
