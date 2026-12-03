@@ -186,3 +186,26 @@ test('program paylaşımı: bozuk ya da kötü niyetli bağlantı güvenle redde
   assert.equal(p.custom[0].type, 'weight');
   assert.equal(C.decodeProgram(enc({ v: 1, d: Array(50).fill(['G', [['bench', 3, 8, 12]]]) })).days.length, 14);
 });
+
+test('beslenme: sık yenenler öğüne göre sıralanır, elle girilenler sayılmaz, eski kayıtlar düşer', () => {
+  const log = {
+    '2026-11-28': [{ fid: 'egg', slot: 'breakfast', qty: 2 }, { fid: 'simit', slot: 'breakfast', qty: 1 }, { fid: 'rice', slot: 'dinner', qty: 1 }],
+    '2026-11-29': [{ fid: 'egg', slot: 'breakfast', qty: 3 }, { fid: 'rice', slot: 'dinner', qty: 1 }, { fid: 'rice', slot: 'lunch', qty: 2 }, { name: 'Elle', kcal: 300, slot: 'breakfast' }],
+    '2026-11-30': [{ off: { code: '869' }, slot: 'snack', qty: 1 }],
+    '2026-08-01': [{ fid: 'old', slot: 'breakfast', qty: 1 }],
+  };
+  const f = C.frequentFoods(log, { slot: 'breakfast', today: '2026-12-01' });
+  assert.deepEqual(f.map(C.foodKey), ['egg', 'simit', 'rice', 'off:869']);
+  assert.equal(f[0].qty, 3);
+  assert.equal(C.frequentFoods(log, { slot: 'dinner', today: '2026-12-01' })[0].fid, 'rice');
+  assert.equal(C.frequentFoods(log, { slot: 'dinner', today: '2026-12-01' })[0].slot, 'dinner');
+  assert.equal(C.frequentFoods(log, { slot: 'breakfast', today: '2026-12-01', limit: 1 }).length, 1);
+  assert.deepEqual(C.frequentFoods({}, { slot: 'lunch', today: '2026-12-01' }), []);
+});
+test('beslenme: son öğün bugünü saymaz, en yakın günü bulur, 14 günden eskiyi önermez', () => {
+  const log = { '2026-11-29': [{ fid: 'egg', slot: 'breakfast', kcal: 150 }], '2026-11-30': [{ fid: 'rice', slot: 'dinner', kcal: 200 }], '2026-12-01': [{ fid: 'simit', slot: 'breakfast', kcal: 350 }] };
+  const m = C.lastMeal(log, 'breakfast', '2026-12-01');
+  assert.equal(m.day, '2026-11-29'); assert.equal(m.kcal, 150); assert.equal(m.items.length, 1);
+  assert.equal(C.lastMeal(log, 'lunch', '2026-12-01'), null);
+  assert.equal(C.lastMeal(log, 'breakfast', '2026-12-20'), null);
+});

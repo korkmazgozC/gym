@@ -1294,3 +1294,19 @@ body.focus #rest { bottom: calc(var(--bottom) + 14px); }
 /* Program paylaşımı */
 .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .share-row .btn { margin: 0; font-size: 14.5px; padding: 0 10px; }
+
+/* Yiyecek ekleme: hızlı kısayollar */
+.sheet-title.row { display: flex; align-items: center; }
+.fs-again { width: 38px; height: 38px; border-radius: 12px; }
+.fs-again:active { transform: scale(.9); background: var(--accent); color: #fff; }
+.fs-repeat { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-top: 12px; padding: 12px 14px; border-radius: 18px; background: linear-gradient(120deg, rgba(124, 92, 255, .2), rgba(255, 92, 168, .12)); border: 1px solid rgba(179, 140, 255, .22); }
+.fs-repeat .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--grad); color: #fff; flex: none; }
+.fs-repeat .ic svg.i { width: 18px; height: 18px; }
+.fs-repeat .grow { min-width: 0; }
+.fs-repeat b { display: block; font-size: 15px; }
+.fs-repeat .grow span { display: block; font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fs-repeat > .num { font-weight: 700; font-size: 13.5px; flex: none; }
+.fs-star { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--surface-2); color: var(--text-3); flex: none; }
+.fs-star svg.i { width: 20px; height: 20px; }
+.fs-star.on { background: rgba(255, 92, 168, .16); color: var(--pink); }
+.fs-star.on svg.i { fill: currentColor; }

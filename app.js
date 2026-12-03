@@ -2464,15 +2464,6 @@ function unlogFood(id, day = dayKey()) {
   if (e.menu && db.menu[day]?.eaten) delete db.menu[day].eaten[e.menu];
 }
 const foodSearchFn = (list, q) => rankSearch(list, q, f => [f.n, ...f.aka].join(' '), f => FOOD_CATS[f.cat] || '', f => f.n);
-function recentFoods() {
-  const seen = new Map();
-  for (const day of Object.keys(db.foodLog).sort().reverse()) for (const e of [...db.foodLog[day]].reverse()) {
-    if (e.fid && getFood(e.fid) && !seen.has(e.fid)) seen.set(e.fid, e);
-    if (e.off && !seen.has('off:' + e.off.code)) seen.set('off:' + e.off.code, e);
-    if (seen.size >= 12) return [...seen.values()];
-  }
-  return [...seen.values()];
-}
 function foodLogHTML(day) {
   const list = db.foodLog[day] || [];
   if (!list.length) return '';
@@ -2490,7 +2481,8 @@ function foodLogHTML(day) {
 function foodSheet(after, { slot = defaultSlot(), food = null } = {}) {
   let q = '';
   const { el, close } = openSheet(`
-    <div class="sheet-title">Yiyecek ekle</div>
+    <div class="sheet-title row"><span class="grow">Yiyecek ekle</span><button class="top-btn" id="fs-done">Bitti</button></div>
+    <div class="mini-seg" id="fs-top-slot" style="margin-bottom:10px">${SLOTS.map(([k, nm]) => `<button data-v="${k}" class="${k === slot ? 'on' : ''}">${nm}</button>`).join('')}</div>
     <div class="row" style="gap:8px"><label class="search grow" style="margin:0">${icon('search')}<input id="fs-q" type="search" placeholder="Ara: mercimek çorbası, simit, ayran…" autocomplete="off"></label>
       <button class="top-btn fs-scan" id="fs-scan" aria-label="Barkod okut">${icon('barcode')}</button></div>
     <div id="fs-body" class="fs-body"></div>
@@ -2501,36 +2493,73 @@ function foodSheet(after, { slot = defaultSlot(), food = null } = {}) {
     return `<button class="item fs-item" data-fid="${f.id}" style="width:100%;text-align:left"><div class="grow"><div class="name">${esc(f.n)}</div>
       <div class="meta num">1 ${esc(u[0])} · ${fmtInt(m.kcal)} kcal · ${fmtN(m.p, 1)} g protein</div></div>${icon('plus', 'chev')}</button>`;
   };
+  const favs = () => (db.settings.favFoods ||= []);
+  const slotName = k => SLOTS.find(x => x[0] === k)[1];
+  // Tek dokunuşla eklenebilen satır: satıra dokununca porsiyon, artıya dokununca aynı porsiyonla hemen eklenir
+  const quickRow = e => `<button class="item fs-item" ${e.fid ? `data-fid="${e.fid}"` : `data-off="${esc(e.off.code)}"`} data-qty="${e.qty}" data-unit="${esc(e.unit)}" style="width:100%;text-align:left"><div class="grow"><div class="name">${esc(e.name)}</div><div class="meta num">${esc(e.portion)} · ${fmtInt(e.kcal)} kcal · ${fmtN(e.p, 1)} g protein</div></div><span class="fs-again" data-quick aria-label="Aynı porsiyonla ekle">${icon('plus')}</span></button>`;
+  // Favori ya da sık yenen kaydı: yiyecek hâlâ varsa güncel değerlerle
+  const entryOf = (key, prev) => {
+    const f = key.startsWith('off:') ? (db.offCache[key.slice(4)] ? offFood(db.offCache[key.slice(4)]) : null) : getFood(key);
+    if (!f) return null;
+    const u = f.units.find(x => x[0] === prev?.unit) || f.units[0], n = prev?.qty || (u[1] === 1 ? 100 : 1), g = u[1] * n;
+    return { fid: f.off ? undefined : f.id, off: f.off, name: f.n, unit: u[0], qty: n, grams: g, portion: `${fmtN(n, 2)} ${u[0]}`, ...foodMacros(f, g) };
+  };
+  const quick = () => {
+    const today = dayKey(), freq = C.frequentFoods(db.foodLog, { slot, today, limit: 30 });
+    const prevOf = new Map(freq.map(e => [C.foodKey(e), e]));
+    const fav = favs().map(k => entryOf(k, prevOf.get(k))).filter(Boolean);
+    const favKeys = new Set(favs());
+    const often = freq.filter(e => !favKeys.has(C.foodKey(e))).map(e => entryOf(C.foodKey(e), e)).filter(Boolean).slice(0, 8);
+    const lm = (db.foodLog[today] || []).some(e => e.slot === slot) ? null : C.lastMeal(db.foodLog, slot, today);
+    quickPool = [...fav, ...often];
+    return (lm ? `<button class="fs-repeat" id="fs-repeat"><div class="ic">${icon('swap')}</div><div class="grow"><b>${daysAgo(lm.day) === 'dün' ? 'Dünkü' : 'Son'} ${slotName(slot).toLocaleLowerCase('tr-TR')} öğününü tekrarla</b><span>${esc(lm.items.map(e => e.name).join(', '))}</span></div><span class="num">${fmtInt(lm.kcal)} kcal</span></button>` : '')
+      + (fav.length ? `<div class="group-title" style="margin-top:12px">Favoriler</div><div class="list">${fav.map(quickRow).join('')}</div>` : '')
+      + (often.length ? `<div class="group-title" style="margin-top:12px">${slotName(slot)} için sık yediklerin</div><div class="list">${often.map(quickRow).join('')}</div>`
+        : fav.length ? '' : `<div class="faint small" style="margin:14px 2px 0">Yediklerin burada birikir: sık yediklerini tek dokunuşla eklersin. Porsiyon ekranındaki yıldızla favorilere alabilirsin.</div>`);
+  };
+  let quickPool = [];
+  const added = name => { haptic(); toast(`${name} eklendi · ${slotName(slot)}`, 'fork'); after(); q = ''; const inp = $('#fs-q', el); if (inp) inp.value = ''; list(); };
   const list = () => {
     if (q.trim()) {
       const res = foodSearchFn([...myFoods(), ...FOOD_DB.filter(f => f.cat !== 'malzeme'), ...FOOD_DB.filter(f => f.cat === 'malzeme')], q).slice(0, 40);
       body.innerHTML = res.length ? `<div class="list">${res.map(row).join('')}</div>` : `<div class="faint small" style="text-align:center;margin:18px 0">Bulunamadı. Barkod okutabilir veya elle girebilirsin.</div>`;
     } else {
-      const rec = recentFoods();
-      body.innerHTML = (rec.length ? `<div class="group-title" style="margin-top:12px">Son yediklerin</div><div class="list">${rec.map(e => e.fid
-        ? `<button class="item fs-item" data-fid="${e.fid}" data-qty="${e.qty}" data-unit="${esc(e.unit)}" style="width:100%;text-align:left"><div class="grow"><div class="name">${esc(e.name)}</div><div class="meta num">${esc(e.portion)} · ${fmtInt(e.kcal)} kcal</div></div><span class="fs-again">${icon('plus')}</span></button>`
-        : `<button class="item fs-item" data-off="${esc(e.off.code)}" style="width:100%;text-align:left"><div class="grow"><div class="name">${esc(e.name)}</div><div class="meta num">${esc(e.portion)} · ${fmtInt(e.kcal)} kcal</div></div><span class="fs-again">${icon('plus')}</span></button>`).join('')}</div>` : '')
+      body.innerHTML = quick()
         + `<details class="fs-cat" ${db.recipes.length ? 'open' : ''}><summary>Tariflerim<span class="faint small">${db.recipes.length}</span></summary><div class="list">${myFoods().map(f => row(f).replace('</button>', `<span class="fs-edit" data-edit="${f.id}">${icon('edit')}</span></button>`)).join('')}
           <button class="item" id="fs-new-recipe" style="width:100%;text-align:left"><div class="badge">${icon('plus')}</div><div class="grow"><div class="name">Yeni tarif oluştur</div><div class="meta">Malzemeleri gir, porsiyon değerleri hesaplansın</div></div></button></div></details>`
         + Object.entries(FOOD_CATS).map(([k, n]) => `<details class="fs-cat"><summary>${n}<span class="faint small">${FOOD_DB.filter(f => f.cat === k).length}</span></summary><div class="list">${FOOD_DB.filter(f => f.cat === k).map(row).join('')}</div></details>`).join('');
     }
+    $('#fs-repeat', body)?.addEventListener('click', () => {
+      const lm = C.lastMeal(db.foodLog, slot, dayKey());
+      if (!lm) return;
+      for (const e of lm.items) { const { id, ts, menu, ...rest } = e; logFood({ ...rest, slot }); }
+      save(); added(`${lm.items.length} yiyecek`);
+    });
+    $$('[data-quick]', body).forEach(sp => sp.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const b = sp.closest('.fs-item'), key = b.dataset.fid || 'off:' + b.dataset.off;
+      const e = quickPool.find(x => C.foodKey(x) === key);
+      if (!e) return;
+      logFood({ ...e, slot }); save(); added(e.name);
+    }));
     $$('[data-fid]', body).forEach(b => b.addEventListener('click', e => {
       if (e.target.closest('[data-edit]')) { const r = db.recipes.find(x => x.id === e.target.closest('[data-edit]').dataset.edit); close(); return recipeSheet(() => foodSheet(after, { slot }), r); }
       portion(getFood(b.dataset.fid), b.dataset.unit, +b.dataset.qty || 1);
     }));
     $('#fs-new-recipe', body)?.addEventListener('click', () => { close(); recipeSheet(() => foodSheet(after, { slot })); });
-    $$('[data-off]', body).forEach(b => b.addEventListener('click', () => portion(offFood(db.offCache[b.dataset.off]))));
+    $$('[data-off]', body).forEach(b => b.addEventListener('click', () => portion(offFood(db.offCache[b.dataset.off]), b.dataset.unit, +b.dataset.qty || 1)));
   };
   // Porsiyon seçimi
   const portion = (f, unit, qty = 1) => {
     if (!f) return;
     let u = f.units.find(x => x[0] === unit) || f.units[0], n = qty, s = slot;
+    const key = f.off ? 'off:' + f.off.code : f.id;
     if (u[1] === 1 && n === 1) n = 100;
     const draw = () => {
       const g = u[1] * n, m = foodMacros(f, g);
       body.innerHTML = `<div class="fs-portion">
         <button class="lnk small" id="fs-back">${icon('back')} Geri</button>
-        <h3>${esc(f.n)}</h3>
+        <div class="row"><h3 class="grow">${esc(f.n)}</h3><button class="fs-star ${favs().includes(key) ? 'on' : ''}" id="fs-star" aria-label="Favori" aria-pressed="${favs().includes(key)}">${icon('heart')}</button></div>
         <div class="chip-wrap" id="fs-units">${f.units.map(x => `<button class="chip ${x === u ? 'on' : ''}" data-u="${esc(x[0])}">${esc(x[0])}${x[1] !== 1 ? ` <span class="faint">${x[1]} ${f.liquid ? 'ml' : 'g'}</span>` : ''}</button>`).join('')}</div>
         <div class="fs-qty"><button id="fs-minus">${icon('minus')}</button><input id="fs-n" inputmode="decimal" value="${fmtN(n, 2)}"><span>${esc(u[0])}</span><button id="fs-plus">${icon('plus')}</button></div>
         <div class="fs-macros"><div><b class="num">${fmtInt(m.kcal)}</b><span>kcal</span></div><div><b class="num">${fmtN(m.p, 1)}</b><span>protein</span></div><div><b class="num">${fmtN(m.c, 1)}</b><span>karb.</span></div><div><b class="num">${fmtN(m.f, 1)}</b><span>yağ</span></div></div>
@@ -2538,6 +2567,11 @@ function foodSheet(after, { slot = defaultSlot(), food = null } = {}) {
         <div class="mini-seg" id="fs-slot" style="margin-top:14px">${SLOTS.map(([k, nm]) => `<button data-v="${k}" class="${k === s ? 'on' : ''}">${nm}</button>`).join('')}</div>
         <button class="btn" id="fs-add" style="margin-top:14px">${icon('plus')} Ekle</button></div>`;
       $('#fs-back', body).addEventListener('click', list);
+      $('#fs-star', body).addEventListener('click', () => {
+        const on = !favs().includes(key);
+        db.settings.favFoods = on ? [...favs(), key] : favs().filter(k => k !== key);
+        save(); haptic(); toast(on ? 'Favorilere eklendi' : 'Favorilerden çıkarıldı', 'heart'); draw();
+      });
       $$('#fs-units .chip', body).forEach(b => b.addEventListener('click', () => {
         const nu = f.units.find(x => x[0] === b.dataset.u);
         if (nu[1] === 1 && u[1] !== 1) n = Math.round(u[1] * n); else if (nu[1] !== 1 && u[1] === 1) n = 1;
@@ -2547,15 +2581,18 @@ function foodSheet(after, { slot = defaultSlot(), food = null } = {}) {
       $('#fs-minus', body).addEventListener('click', () => stepQ(-1));
       $('#fs-plus', body).addEventListener('click', () => stepQ(1));
       $('#fs-n', body).addEventListener('change', e => { n = Math.max(0.1, num(e.target.value)); draw(); });
-      $$('#fs-slot button', body).forEach(b => b.addEventListener('click', () => { s = b.dataset.v; $$('#fs-slot button', body).forEach(x => x.classList.toggle('on', x === b)); }));
+      $$('#fs-slot button', body).forEach(b => b.addEventListener('click', () => { s = b.dataset.v; setSlot(s); $$('#fs-slot button', body).forEach(x => x.classList.toggle('on', x === b)); }));
       $('#fs-add', body).addEventListener('click', () => {
         const g = u[1] * n, m = foodMacros(f, g);
         logFood({ fid: f.off ? undefined : f.id, off: f.off, name: f.n, unit: u[0], qty: n, grams: g, portion: `${fmtN(n, 2)} ${u[0]}`, slot: s, ...m });
-        close(); toast(`${f.n} eklendi`, 'fork'); after();
+        save(); added(f.n);
       });
     };
     draw();
   };
+  const setSlot = v => { slot = v; $$('#fs-top-slot button', el).forEach(x => x.classList.toggle('on', x.dataset.v === v)); };
+  $$('#fs-top-slot button', el).forEach(b => b.addEventListener('click', () => { setSlot(b.dataset.v); list(); }));
+  $('#fs-done', el).addEventListener('click', close);
   $('#fs-q', el).addEventListener('input', e => { q = e.target.value; list(); });
   if (!food) setTimeout(() => $('#fs-q', el)?.focus(), 300);
   $('#fs-quick', el).addEventListener('click', () => { close(); mealSheet(after); });

@@ -163,3 +163,31 @@ export function decodeProgram(text) {
     return days.length ? { days, custom } : null;
   } catch { return null; }
 }
+
+// ── Beslenme kaydı kısayolları
+// Bir kaydın yiyecek anahtarı: veritabanı/tarif kimliği ya da barkod. Elle girilen kalorilerin anahtarı yoktur.
+export const foodKey = e => (e.fid ? e.fid : e.off?.code ? 'off:' + e.off.code : null);
+// Sık yenenler: son 60 günde bu öğünde en çok kaydedilenler; yetmezse diğer öğünlerden tamamlanır. Her yiyeceğin en son kaydı döner.
+export function frequentFoods(foodLog, { slot = null, today, limit = 8, days = 60 } = {}) {
+  const from = new Date(today + 'T12:00:00'); from.setDate(from.getDate() - days);
+  const min = dayKey(from), stat = new Map();
+  for (const day of Object.keys(foodLog).filter(d => d >= min && d <= today).sort()) for (const e of foodLog[day] || []) {
+    const k = foodKey(e);
+    if (!k) continue;
+    const st = stat.get(k) || { n: 0, inSlot: 0, last: e, lastDay: day };
+    st.n++; if (e.slot === slot) st.inSlot++;
+    if (e.slot === slot || st.last.slot !== slot) { st.last = e; st.lastDay = day; }
+    stat.set(k, st);
+  }
+  return [...stat.values()].sort((a, b) => b.inSlot - a.inSlot || b.n - a.n || (a.lastDay < b.lastDay ? 1 : -1)).slice(0, limit).map(st => st.last);
+}
+// Bu öğünün bugünden önceki en son kaydedildiği gün (son 14 gün) ve o günkü kayıtlar
+export function lastMeal(foodLog, slot, today) {
+  const from = new Date(today + 'T12:00:00'); from.setDate(from.getDate() - 14);
+  const min = dayKey(from);
+  for (const day of Object.keys(foodLog).filter(d => d < today && d >= min).sort().reverse()) {
+    const items = (foodLog[day] || []).filter(e => e.slot === slot);
+    if (items.length) return { day, items, kcal: items.reduce((a, e) => a + (e.kcal || 0), 0) };
+  }
+  return null;
+}
