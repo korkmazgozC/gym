@@ -30,6 +30,7 @@ iPhone ve Android'de uygulama gibi çalışan, **internet olmadan da kullanılab
 - **Set tablosu:** planlanan setler önceki değerlerle hazır gelir, tek dokunuşla tamamlanır; ısınma / drop set / tükeniş, RPE, geri alma, odak modu ve **dinlenme sayacı**
 - **İlerleme önerisi:** geçen sefer hedef tekrarların hepsini yaptıysan ağırlığı artırmayı, yapamadıysan tekrarı artırmayı önerir
 - **Akıllı koç:** takıldığın ya da gerilediğin hareketleri, az çalışan kas gruplarını ve itme/çekme dengesini bulur; hafif hafta (deload) önerir, kilo eğilimine göre kalori hedefini düzeltir, son 7 günü özetler. Tüm hesap telefonda yapılır
+- **Veri güvenliği:** her gün telefonda otomatik yedek (son 10 gün + 12 hafta), tek dokunuşla geri yükleme, veri kaybında kurtarma önerisi; Hevy ve Strong'dan CSV ile içe aktarma, Excel için CSV dışa aktarma
 - **Hareket değiştirme:** makine doluysa aynı kası çalıştıran alternatiflerden birine tek dokunuşla geç
 - **Süperset:** iki hareketi art arda yap; uygulama aradaki dinlenmeyi atlar, tur bitince dinlenme başlar
 - **Rekor kutlaması:** rekor kırdığın anda önceki en iyinle birlikte gösterilir

@@ -5,6 +5,7 @@ import { mountFigure, figureThumb } from './figure.js';
 import { FOOD_DB, FOOD_BY_ID, FOOD_CATS, srcText } from './foods.js';
 import { GYM_FIGS } from './gymfigs.js';
 import { analyze } from './coach.js';
+import * as BK from './backup.js';
 import { SPORTS, TENNIS_TYPES, SURFACES, INTENSITY, STROKES, TENNIS_PROGRAMS, ROUTINE_MOVES, ROUTINES, PFOCUS, PILATES, PILATES_BY_ID, PILATES_SESSIONS } from './sports.js';
 
 // ═════════════════════════ Yardımcılar
@@ -412,9 +413,9 @@ const routes = {
   today: renderToday, lib: renderLib, pick: renderPick, ex: renderEx, hist: renderHist, profile: renderProfile, new: renderNew,
   workout: renderWorkout, summary: renderSummary, programs: renderPrograms, routine: renderRoutine,
   nutrition: renderNutrition, settings: renderSettings, welcome: renderWelcome,
-  credits: renderCredits, coach: renderCoach, reminders: renderReminders, records: renderRecords, report: renderReport, recap: renderRecap, tennis: renderTennis, stroke: renderStroke, pilates: renderPilates, pmove: renderPMove, player: renderPlayer,
+  credits: renderCredits, coach: renderCoach, backup: renderBackup, reminders: renderReminders, records: renderRecords, report: renderReport, recap: renderRecap, tennis: renderTennis, stroke: renderStroke, pilates: renderPilates, pmove: renderPMove, player: renderPlayer,
 };
-const TAB_OF = { coach: 'today', reminders: 'profile', recap: 'hist', records: 'hist', report: 'hist', credits: 'profile', workout: 'today', summary: 'today', programs: 'profile', routine: 'profile', settings: 'profile', welcome: 'today', player: 'today', stroke: 'tennis', pmove: 'pilates' };
+const TAB_OF = { coach: 'today', backup: 'profile', reminders: 'profile', recap: 'hist', records: 'hist', report: 'hist', credits: 'profile', workout: 'today', summary: 'today', programs: 'profile', routine: 'profile', settings: 'profile', welcome: 'today', player: 'today', stroke: 'tennis', pmove: 'pilates' };
 function route() {
   const [name = 'today', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const fn = routes[name] || renderToday;
@@ -3622,14 +3623,8 @@ function renderSettings() {
     <div class="list" style="margin-top:10px"><a class="link-row" href="#/reminders"><div class="ic" style="background:var(--fire-soft);color:var(--fire)">${icon('calendar')}</div><div class="grow"><div style="font-weight:600">Hatırlatıcılar</div><div class="faint small">${db.settings.reminder ? `${db.settings.reminder.days.map(i => WD[i]).join(', ')} · ${db.settings.reminder.time}` : 'Antrenman günleri ve su bildirimi'}</div></div>${icon('chev', 'chev')}</a></div>
     <div class="sec"><h2>İnternetsiz kullanım</h2></div>
     <div id="offline-slot"></div>
-    <div class="sec"><h2>Yedekleme</h2></div>
-    <div class="card">
-      <div class="muted small" style="margin-bottom:12px">Veriler yalnızca bu telefonda saklanır. Yedeği "Dosyalar'a Kaydet" → iCloud Drive ile sakla. ${db.settings.lastBackup ? `Son yedek: <b>${daysAgo(dayKey(new Date(db.settings.lastBackup)))}</b>.` : 'Henüz yedek alınmadı.'}</div>
-      <div class="faint small" id="persist-note" style="margin:-4px 0 12px"></div>
-      <button class="btn ghost" id="b-export">${icon('download')} Yedek al (Dosyalar'a kaydet)</button>
-      <button class="btn ghost" id="b-import">Yedeği geri yükle</button>
-      <input type="file" id="f-import" accept="application/json,.json" hidden>
-    </div>
+    <div class="sec"><h2>Veri ve yedek</h2></div>
+    <div class="list"><a class="link-row" href="#/backup"><div class="ic" style="background:var(--accent-soft);color:var(--accent)">${icon('shield')}</div><div class="grow"><div style="font-weight:600">Yedekle, geri yükle, aktar</div><div class="faint small">${db.settings.lastBackup ? `Son dosya yedeği ${daysAgo(dayKey(new Date(db.settings.lastBackup)))}` : 'Henüz dosya yedeği yok'} · otomatik yedekler · Hevy / Strong · CSV</div></div>${icon('chev', 'chev')}</a></div>
     <div class="sec"><h2>Diğer</h2></div>
     <div class="list">
       <a class="link-row" href="#/welcome/0"><div class="ic" style="background:var(--accent-soft);color:var(--accent)">${icon('trend')}</div><div class="grow" style="font-weight:600">Kurulumu yeniden yap</div>${icon('chev', 'chev')}</a>
@@ -3652,14 +3647,12 @@ function renderSettings() {
   sw('#s-voice', 'voice', on => { if (on) { unlockSpeech(); if (!pickVoice()) toast('Telefonda Türkçe ses bulunamadı; iPhone Ayarlar > Erişilebilirlik > Seslendirme > Sesler bölümünden indirebilirsin', 'info'); else speak('Sesli rehber açık'); } });
   sw('#s-lock', 'lockTimer', on => { if (on) toast('Dinlenme sırasında ses çalar; ekran kilitliyken de sayar', 'info'); });
   $('#s-awake')?.addEventListener('click', e => { db.settings.awake = !db.settings.awake; save(); e.currentTarget.classList.toggle('on', db.settings.awake); e.currentTarget.setAttribute('aria-checked', db.settings.awake); });
-  navigator.storage?.persisted?.().then(p => { const el = $('#persist-note'); if (el) el.textContent = p ? 'Kalıcı depolama açık: iPhone yer açmak için verilerini silmez.' : 'Kalıcı depolama izni verilmedi; düzenli yedek almanı öneririz.'; }).catch(() => {});
   $('#s-rest').addEventListener('change', e => { db.settings.rest = +e.target.value; save(); });
   $('#s-step').addEventListener('change', e => { db.settings.step = +e.target.value; save(); });
-  $('#b-export').addEventListener('click', async () => { if (await exportData()) renderSettings(); });
-  $('#b-import').addEventListener('click', () => $('#f-import').click());
-  $('#f-import').addEventListener('change', e => importData(e.target.files[0]));
   $('#b-reset').addEventListener('click', () => {
     if (!confirm('Tüm set kayıtları, antrenmanlar, ölçümler ve özel hareketler silinecek. Emin misin?')) return;
+    BK.snapSave(db, 'sıfırlama öncesi').catch(() => {});
+    try { localStorage.setItem(KEY + '.norecover', '1'); } catch { /* yok */ }
     if (!confirm('Bu işlem geri alınamaz. Son kez onaylıyor musun?')) return;
     db = normalize({ sets: [], settings: db.settings, profile: db.profile });
     save(); toast('Veriler silindi'); renderSettings();
@@ -3868,11 +3861,136 @@ function importData(file) {
       const valid = d.sets.filter(s => s && s.exId && s.date && Number.isFinite(s.r));
       const acts = Array.isArray(d.activities) ? d.activities.length : 0;
       if (!confirm(`${valid.length} set${acts ? ` ve ${acts} tenis/pilates kaydı` : ''} içeren yedek yüklensin mi?\nMevcut veriler bu yedekle değiştirilecek.`)) return;
+      BK.snapSave(db, 'geri yükleme öncesi').catch(() => {});
       db = normalize({ ...d, sets: valid });
       save(); toast('Yedek yüklendi'); route();
     } catch { toast('Geçersiz yedek dosyası', 'x'); }
   };
   reader.readAsText(file);
+}
+
+// ═════════════════════════ Veri ve yedek
+function saveFile(text, name, type) {
+  const file = new File([text], name, { type });
+  return (async () => {
+    try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); return true; } } catch (e) { if (e.name === 'AbortError') return false; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    return true;
+  })();
+}
+const hasData = d => d.sets.length + d.activities.length + d.weights.length + Object.keys(d.food).length > 0;
+// Günde bir kez telefonda otomatik yedek
+async function autoSnapshot() {
+  if (!hasData(db) || !('indexedDB' in window)) return;
+  try {
+    const last = (await BK.snapList()).find(x => x.reason === 'auto');
+    if (!last || dayKey(new Date(last.id)) !== dayKey()) await BK.snapSave(db, 'auto');
+  } catch { /* depo kullanılamıyor */ }
+}
+// Uygulama verisi boş açıldıysa ve otomatik yedek varsa geri yüklemeyi öner
+async function offerRecovery() {
+  if (hasData(db) || !('indexedDB' in window) || localStorage.getItem(KEY + '.norecover')) return;
+  const list = (await BK.snapList()).filter(x => x.counts.sets + x.counts.acts > 0);
+  if (!list.length) return;
+  const sn = list[0];
+  if (!confirm(`Bu telefonda ${fmtDay(dayKey(new Date(sn.id)), { day: 'numeric', month: 'long', year: 'numeric' })} tarihli otomatik yedek bulundu (${sn.counts.sets} set, ${sn.counts.workouts} antrenman).\nGeri yüklensin mi?`)) { try { localStorage.setItem(KEY + '.norecover', '1'); } catch { /* yok */ } toast('İstersen Ayarlar → Veri ve yedek bölümünden geri yükleyebilirsin', 'info'); return; }
+  const d = await BK.snapGet(sn.id);
+  if (d) { db = normalize(d); save(); toast('Veriler geri yüklendi', 'shield'); location.hash = '#/today'; route(); renderTabs(); }
+}
+function logImportSheet(parsed, after) {
+  const index = BK.buildIndex(EXERCISES.concat(db.custom));
+  const names = [...new Set(parsed.sets.map(x => x.name))];
+  const map = new Map(names.map(n => [n, BK.matchExercise(n, index)]));
+  const have = new Set(db.sets.map(x => `${x.exId}|${x.ts}`));
+  const news = names.filter(n => !map.get(n)), unsure = names.filter(n => map.get(n) && map.get(n).score < 0.9);
+  const days = new Set(parsed.sets.map(x => dayKey(new Date(x.start)))).size;
+  const { el, close } = openSheet(`<div class="sheet-title">${parsed.kind === 'hevy' ? 'Hevy' : 'Strong'} kayıtları</div>
+    <div class="metric-grid"><div class="metric"><div class="lbl">Set</div><b class="num">${parsed.sets.length}</b></div><div class="metric"><div class="lbl">Antrenman günü</div><b class="num">${days}</b></div>
+      <div class="metric"><div class="lbl">Eşleşen hareket</div><b class="num">${names.length - news.length}<small> / ${names.length}</small></b></div><div class="metric"><div class="lbl">Yeni özel hareket</div><b class="num">${news.length}</b></div></div>
+    ${unsure.length ? `<div class="group-title">Kontrol et · yaklaşık eşleşme</div><div class="card small">${unsure.map(n => `<div style="padding:4px 0">${esc(n)} <span class="faint">→</span> <b>${esc(map.get(n).ex.name)}</b></div>`).join('')}</div>` : ''}
+    ${news.length ? `<div class="group-title">Kütüphanede yok · özel hareket olarak eklenecek</div><div class="card small muted">${news.map(esc).join(' · ')}</div>` : ''}
+    <div class="faint small" style="margin-top:12px">Mevcut kayıtların silinmez; bu setler üzerine eklenir. Aynı dosyayı iki kez yüklersen tekrar eden setler atlanır. Önce otomatik bir güvenlik yedeği alınır.</div>
+    <div class="sheet-actions"><button class="btn ghost" id="li-no">Vazgeç</button><button class="btn" id="li-ok">İçe aktar</button></div>`);
+  $('#li-no', el).addEventListener('click', close);
+  $('#li-ok', el).addEventListener('click', async () => {
+    try { await BK.snapSave(db, 'içe aktarma öncesi'); } catch { /* yok */ }
+    const idOf = new Map();
+    for (const n of names) {
+      const m = map.get(n);
+      if (m) { idOf.set(n, m.ex); continue; }
+      const sample = parsed.sets.find(x => x.name === n);
+      const c = { id: 'c-' + uid(), name: n, region: BK.guessRegion(n), type: sample.sec > 0 && !(sample.r > 0) ? 'time' : sample.w == null ? 'bodyweight' : 'weight', animFrom: null };
+      db.custom.push(c); idOf.set(n, c);
+    }
+    let added = 0;
+    const wk = new Map();
+    for (const x of parsed.sets) {
+      const ex = idOf.get(x.name), time = ex.type === 'time';
+      const r = time ? Math.round(x.sec || x.r) : Math.round(x.r || 0);
+      if (!(r > 0) || have.has(`${ex.id}|${x.ts}`)) continue;
+      const set = { id: uid(), exId: ex.id, date: dayKey(new Date(x.start)), ts: x.ts, w: x.w || 0, r };
+      if (x.kind === 'warm') set.warm = true; else if (x.kind !== 'n') set.kind = x.kind;
+      if (x.rpe) set.rpe = x.rpe;
+      db.sets.push(set); added++;
+      if (!wk.has(x.start)) wk.set(x.start, { id: uid(), date: set.date, start: x.start, end: Math.max(x.end, x.start + 6e5), key: 'free', name: x.workout });
+    }
+    for (const w of wk.values()) if (!db.workouts.some(o => o.start === w.start)) db.workouts.push(w);
+    save(); close(); toast(`${added} set içe aktarıldı`, 'check'); after();
+  });
+}
+function renderBackup() {
+  setHeader('Veri ve yedek', { back: true, always: true });
+  const st = db.settings;
+  view.innerHTML = pageHead(`${db.sets.length} set · ${db.workouts.length} antrenman`, 'Veri ve yedek') + `
+    <div class="card"><div class="ins-h"><div class="ic" style="background:var(--accent-soft);color:var(--accent)">${icon('shield')}</div><b>Dosya yedeği</b></div>
+      <p class="small muted" style="margin:10px 0 12px">En güvenli yedek budur: telefon bozulsa ya da değişse bile verin kurtulur. "Dosyalar'a Kaydet" → iCloud Drive seç. ${st.lastBackup ? `Son yedek: <b>${daysAgo(dayKey(new Date(st.lastBackup)))}</b>.` : '<b>Henüz alınmadı.</b>'}</p>
+      <button class="btn" id="b-export">${icon('download')} Yedek al</button>
+      <button class="btn ghost" id="b-import">Dosyadan geri yükle</button><input type="file" id="f-import" accept="application/json,.json" hidden>
+      <div class="faint small" id="persist-note" style="margin-top:12px"></div></div>
+    <div class="sec"><h2>Otomatik yedekler</h2><button id="snap-now">${icon('plus')} Şimdi al</button></div>
+    <div class="faint small" style="margin:-4px 4px 10px">Uygulama her gün telefonda bir kopya saklar (son 10 gün + 12 hafta). Yanlışlıkla silme ya da hatalı yüklemeye karşı korur; telefon kaybına karşı dosya yedeği gerekir.</div>
+    <div id="snaps"><div class="card faint small">Yükleniyor…</div></div>
+    <div class="sec"><h2>Başka uygulamadan aktar</h2></div>
+    <div class="card"><p class="small muted" style="margin:0 0 12px">Hevy: Profil → Ayarlar → Export & Import Data → Export Workouts. Strong: Ayarlar → Export Data. İnen CSV dosyasını seç.</p>
+      <div class="setting" style="padding-top:0"><span>Strong'da birim pound (lb)</span>${switchHTML('imp-lb', false)}</div>
+      <button class="btn ghost" id="b-log">Hevy / Strong CSV seç</button><input type="file" id="f-log" accept=".csv,text/csv,text/plain" hidden></div>
+    <div class="sec"><h2>Dışa aktar (Excel / CSV)</h2></div>
+    <div class="card"><button class="btn ghost" id="x-sets" style="margin-top:0">Tüm setler (.csv)</button><button class="btn ghost" id="x-body">Kilo, ölçü ve beslenme (.csv)</button></div>`;
+  navigator.storage?.persisted?.().then(p => { const el = $('#persist-note'); if (el) el.textContent = p ? 'Kalıcı depolama açık: iPhone yer açmak için verilerini silmez.' : 'Kalıcı depolama izni yok: uygulamayı Ana Ekran\'a eklediysen veriler korunur, yine de düzenli dosya yedeği al.'; });
+  const drawSnaps = async () => {
+    const list = await BK.snapList(), box = $('#snaps'); if (!box) return;
+    box.innerHTML = list.length ? `<div class="list">${list.map(x => `<div class="link-row"><div class="grow"><div style="font-weight:600">${fmtDay(dayKey(new Date(x.id)), { day: 'numeric', month: 'long', weekday: 'short' })} · ${new Date(x.id).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</div>
+      <div class="faint small">${x.reason === 'auto' ? 'Otomatik' : esc(x.reason[0].toUpperCase() + x.reason.slice(1))} · ${x.counts.sets} set · ${x.counts.workouts} antrenman · ${x.kb} KB</div></div><button class="lnk small" data-snap="${x.id}">Geri yükle</button></div>`).join('')}</div>`
+      : '<div class="card faint small">Henüz otomatik yedek yok. İlk kayıtlarından sonra kendiliğinden oluşur.</div>';
+    $$('[data-snap]', box).forEach(b => b.addEventListener('click', async () => {
+      const x = list.find(y => y.id === +b.dataset.snap);
+      if (!confirm(`${fmtDay(dayKey(new Date(x.id)))} tarihli yedeğe dönülsün mü?\n${x.counts.sets} set, ${x.counts.workouts} antrenman. Şu anki verilerin de ayrıca yedeklenir; istersen geri dönebilirsin.`)) return;
+      const d = await BK.snapGet(x.id); if (!d) return toast('Yedek okunamadı', 'x');
+      await BK.snapSave(db, 'geri yükleme öncesi').catch(() => {});
+      db = normalize(d); save(); toast('Yedek geri yüklendi', 'shield'); renderTabs(); renderBackup();
+    }));
+  };
+  drawSnaps();
+  $('#snap-now').addEventListener('click', async () => { try { await BK.snapSave(db, 'elle alındı'); toast('Telefonda yedek alındı', 'shield'); } catch { toast('Yedek alınamadı', 'x'); } drawSnaps(); });
+  $('#b-export').addEventListener('click', async () => { if (await exportData()) renderBackup(); });
+  $('#b-import').addEventListener('click', () => $('#f-import').click());
+  $('#f-import').addEventListener('change', e => importData(e.target.files[0]));
+  $('#imp-lb').addEventListener('click', e => { const on = !e.currentTarget.classList.contains('on'); e.currentTarget.classList.toggle('on', on); e.currentTarget.setAttribute('aria-checked', on); });
+  $('#b-log').addEventListener('click', () => $('#f-log').click());
+  $('#f-log').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const parsed = BK.parseLog(BK.parseCSV(await f.text()), { lb: $('#imp-lb').classList.contains('on') });
+      if (!parsed?.sets.length) return toast('Bu dosyada Hevy ya da Strong kaydı bulunamadı', 'x');
+      logImportSheet(parsed, renderBackup);
+    } catch { toast('Dosya okunamadı', 'x'); }
+    e.target.value = '';
+  });
+  $('#x-sets').addEventListener('click', () => saveFile(BK.setsCSV(db, getEx), `gym-setler-${dayKey()}.csv`, 'text/csv'));
+  $('#x-body').addEventListener('click', () => saveFile(BK.bodyCSV(db), `gym-vucut-beslenme-${dayKey()}.csv`, 'text/csv'));
 }
 
 // ═════════════════════════ Dinlenme sayacı
@@ -3941,6 +4059,8 @@ if (!db.settings.onboarded) {
 }
 renderTabs();
 route();
+setTimeout(() => { offerRecovery().catch(() => {}); autoSnapshot(); }, 2500);
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoSnapshot(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
