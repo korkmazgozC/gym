@@ -47,7 +47,7 @@ test('çevrimdışı önbellek listesi diskteki dosyalarla uyumlu', () => {
   const sw = readFileSync(new URL('sw.js', root), 'utf8');
   const shell = sw.slice(sw.indexOf('const SHELL'), sw.indexOf('];', sw.indexOf('const SHELL')));
   const files = [...shell.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]).filter(Boolean);
-  assert.ok(files.includes('app.js') && files.includes('core.js') && files.includes('util.js') && files.includes('icons.js') && files.includes('coach.js') && files.includes('backup.js'));
+  assert.ok(files.includes('app.js') && files.includes('core.js') && files.includes('util.js') && files.includes('icons.js') && files.includes('form.js') && files.includes('coach.js') && files.includes('backup.js'));
   assert.deepEqual(files.filter(f => !existsSync(new URL(f, root))), []);
 });
 test('seviye etiketleri: temel serbest ağırlık hareketleri orta, olimpik kaldırışlar ileri, makineler başlangıç', async () => {

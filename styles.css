@@ -1310,3 +1310,43 @@ body.focus #rest { bottom: calc(var(--bottom) + 14px); }
 .fs-star svg.i { width: 20px; height: 20px; }
 .fs-star.on { background: rgba(255, 92, 168, .16); color: var(--pink); }
 .fs-star.on svg.i { fill: currentColor; }
+
+/* ═══════════════ Form kontrolü (kamera) */
+.beta { font: 700 10px/1 var(--font); font-style: normal; letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--violet); vertical-align: 2px; margin-left: 4px; }
+.fc { position: fixed; inset: 0; background: #000; overflow: hidden; z-index: 5; }
+.fc-v, .fc-c { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fc.mirror .fc-v, .fc.mirror .fc-c { transform: scaleX(-1); }
+.fc.done .fc-v, .fc.done .fc-c { display: none; }
+.fc-top { position: absolute; left: 12px; right: 12px; top: calc(var(--top) + 10px); display: flex; align-items: center; gap: 8px; z-index: 2; }
+.fc-title { flex: 1; min-width: 0; text-align: center; padding: 9px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-hint { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); max-width: 82%; padding: 12px 16px; border-radius: 16px; color: #fff; font-weight: 600; font-size: 15px; text-align: center; z-index: 2; }
+.fc-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px calc(var(--bottom) + 16px); background: linear-gradient(180deg, rgba(10, 11, 18, 0), rgba(10, 11, 18, .88) 45%); z-index: 2; }
+.fc-depth { position: relative; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .18); margin-bottom: 14px; }
+.fc-depth i { display: block; height: 100%; border-radius: 99px; background: var(--grad); width: 0; transition: width .08s linear; }
+.fc-depth em { position: absolute; left: 90%; top: -5px; bottom: -5px; width: 3px; border-radius: 2px; background: #fff; }
+.fc-row { display: flex; align-items: center; gap: 14px; }
+.fc-count { text-align: center; flex: none; min-width: 64px; }
+.fc-count b { display: block; font: 800 46px/1 var(--font-d); letter-spacing: -.03em; color: #fff; }
+.fc-count span { font-size: 12px; color: rgba(255, 255, 255, .7); }
+.fc-fb { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 16px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .12); transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+.fc-fb b { display: block; font-size: 15px; color: #fff; }
+.fc-fb span { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .75); line-height: 1.3; }
+.fc-fb.good { background: rgba(62, 224, 166, .2); border-color: rgba(62, 224, 166, .5); }
+.fc-fb.ok { background: rgba(255, 194, 75, .2); border-color: rgba(255, 194, 75, .5); }
+.fc-fb.bad { background: rgba(255, 107, 129, .22); border-color: rgba(255, 107, 129, .55); }
+.fc-fb.flash { transform: scale(1.04); }
+.fc-row .btn.sm { width: auto; flex: none; margin: 0; }
+.fc-intro { position: absolute; inset: 0; z-index: 3; overflow-y: auto; padding: calc(var(--top) + 64px) 24px calc(var(--bottom) + 24px); background: radial-gradient(110% 60% at 50% 0%, rgba(160, 92, 255, .22), transparent 60%), var(--bg); text-align: center; }
+.fc-intro .ic { width: 68px; height: 68px; border-radius: 22px; margin: 0 auto 16px; display: grid; place-items: center; background: var(--grad); color: #fff; box-shadow: var(--glow); }
+.fc-intro .ic svg.i { width: 30px; height: 30px; }
+.fc-intro h2 { font: 700 26px/1.15 var(--font-d); letter-spacing: -.02em; margin-bottom: 16px; }
+.fc-intro ul { list-style: none; padding: 0; margin: 0 0 14px; text-align: left; }
+.fc-intro li { padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); font-size: 14.5px; line-height: 1.4; color: var(--text-2); }
+.fc-intro li + li { margin-top: 8px; }
+.fc-intro li b { color: var(--text); }
+.fc-intro .btn { margin-top: 16px; }
+.fc-intro .alt { display: block; width: 100%; margin-top: 14px; color: var(--text-2); font-weight: 600; font-size: 14px; }
+.fc-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.fc-sum > div { padding: 12px 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.fc-sum b { display: block; font: 700 15px/1.2 var(--font-d); }
+.fc-sum span { font-size: 11.5px; color: var(--text-3); }

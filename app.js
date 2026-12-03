@@ -10,6 +10,7 @@ import { icon } from './icons.js';
 import * as C from './core.js';
 import { normalize, working, groupByDay, fmtSet, setScore, bestSet, SPLITS, splitKey, scheme, schemeText, nextDay, progress, lastSession, sessionItems, sessionState, workoutRecord } from './core.js';
 import * as BK from './backup.js';
+import * as FORM from './form.js';
 import { SPORTS, TENNIS_TYPES, SURFACES, INTENSITY, STROKES, TENNIS_PROGRAMS, ROUTINE_MOVES, ROUTINES, PFOCUS, PILATES, PILATES_BY_ID, PILATES_SESSIONS } from './sports.js';
 
 // ═════════════════════════ Yardımcılar
@@ -205,11 +206,11 @@ const switchHTML = (id, on) => `<button class="switch ${on ? 'on' : ''}" id="${i
 let cleanup = null;
 const routes = {
   today: renderToday, lib: renderLib, pick: renderPick, ex: renderEx, hist: renderHist, profile: renderProfile, new: renderNew,
-  workout: renderWorkout, summary: renderSummary, programs: renderPrograms, routine: renderRoutine, p: renderShared,
+  workout: renderWorkout, summary: renderSummary, programs: renderPrograms, routine: renderRoutine, p: renderShared, form: renderForm,
   nutrition: renderNutrition, settings: renderSettings, welcome: renderWelcome,
   credits: renderCredits, coach: renderCoach, backup: renderBackup, reminders: renderReminders, records: renderRecords, report: renderReport, recap: renderRecap, tennis: renderTennis, stroke: renderStroke, pilates: renderPilates, pmove: renderPMove, player: renderPlayer,
 };
-const TAB_OF = { p: 'profile', coach: 'today', backup: 'profile', reminders: 'profile', recap: 'hist', records: 'hist', report: 'hist', credits: 'profile', workout: 'today', summary: 'today', programs: 'profile', routine: 'profile', settings: 'profile', welcome: 'today', player: 'today', stroke: 'tennis', pmove: 'pilates' };
+const TAB_OF = { form: 'lib', p: 'profile', coach: 'today', backup: 'profile', reminders: 'profile', recap: 'hist', records: 'hist', report: 'hist', credits: 'profile', workout: 'today', summary: 'today', programs: 'profile', routine: 'profile', settings: 'profile', welcome: 'today', player: 'today', stroke: 'tennis', pmove: 'pilates' };
 function route() {
   const [name = 'today', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const fn = routes[name] || renderToday;
@@ -1023,6 +1024,122 @@ function renderShared(code) {
   };
   $('#sh-use').addEventListener('click', () => apply(true));
   $('#sh-add')?.addEventListener('click', () => apply(false));
+}
+
+// ═════════════════════════ Form kontrolü (beta): kamerayla squat analizi
+// Duruş modeli (MediaPipe Pose, Apache 2.0) telefonda çalışır; görüntü cihazdan çıkmaz ve kaydedilmez.
+// Ölçüm ve değerlendirme form.js'tedir; burası kamera, model ve ekran.
+const FORM_EX = new Set(['squat', 'bodyweight-squat', 'goblet-squat', 'front-squat', 'smith-squat', 'box-squat', 'db-squat', 'kb-front-squat']);
+let poseModel = null;
+async function loadPose() {
+  if (poseModel) return poseModel;
+  const { FilesetResolver, PoseLandmarker } = await import('./vendor/mediapipe/vision_bundle.js');
+  const files = await FilesetResolver.forVisionTasks(new URL('vendor/mediapipe/wasm', location.href).href);
+  const make = delegate => PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: new URL('vendor/mediapipe/pose_landmarker_lite.task', location.href).href, delegate }, runningMode: 'VIDEO', numPoses: 1 });
+  try { poseModel = await make('GPU'); } catch { poseModel = await make('CPU'); }
+  return poseModel;
+}
+function renderForm(exId) {
+  const ex = getEx(exId);
+  if (!ex || !FORM_EX.has(ex.id)) { location.replace('#/lib'); return; }
+  document.body.classList.add('bare');
+  let stream = null, raf = 0, alive = true, facing = 'user', sq = FORM.createSquat(), lastT = -1, fbTimer = 0;
+  view.innerHTML = `<div class="fc">
+    <video class="fc-v" playsinline muted autoplay></video><canvas class="fc-c"></canvas>
+    <div class="fc-top"><button class="mbtn glass" id="fc-back" aria-label="Kapat">${icon('x')}</button><span class="glass fc-title">${esc(ex.name)} · form kontrolü <i class="beta">beta</i></span><button class="mbtn glass" id="fc-flip" aria-label="Kamerayı çevir">${icon('swap')}</button></div>
+    <div class="fc-hint glass" id="fc-hint" hidden></div>
+    <div class="fc-bottom" hidden>
+      <div class="fc-depth"><i id="fc-bar"></i><em></em></div>
+      <div class="fc-row"><div class="fc-count"><b class="num" id="fc-n">0</b><span>tekrar</span></div>
+        <div class="fc-fb" id="fc-fb"><b>Hazır olduğunda başla</b><span>Çizgi, paralel seviyesini gösterir</span></div>
+        <button class="btn sm" id="fc-end">Bitir</button></div>
+    </div>
+    <div class="fc-intro" id="fc-intro">
+      <div class="ic">${icon('video')}</div><h2>Form kontrolü</h2>
+      <ul><li>Telefonu <b>yandan</b>, 2–3 metre uzağa, bel hizasına yerleştir.</li><li>Başından ayağına <b>tüm vücudun</b> görünsün.</li><li>Tekrarlarını sayar; derinliği, gövde açını ve iniş hızını yorumlar.</li></ul>
+      <p class="faint small">Görüntü telefonundan çıkmaz ve kaydedilmez. İlk kullanımda yaklaşık 20 MB'lık model indirilir, sonra internetsiz çalışır. Yorumlar ipucudur; ağrı ya da sakatlıkta bir uzmana danış.</p>
+      <button class="btn" id="fc-start">${icon('play')} Kamerayı aç ve başla</button>
+      <button class="alt" id="fc-cancel">Vazgeç</button>
+    </div></div>`;
+  const video = $('.fc-v', view), canvas = $('.fc-c', view), ctx = canvas.getContext('2d'), hint = $('#fc-hint', view), fb = $('#fc-fb', view);
+  const say = (msg, show = true) => { hint.textContent = msg; hint.hidden = !show || !msg; };
+  const stopCam = () => { cancelAnimationFrame(raf); stream?.getTracks().forEach(t => t.stop()); stream = null; };
+  const leave = () => (history.length > 1 ? history.back() : (location.hash = '#/ex/' + encodeURIComponent(ex.id)));
+  const openCam = async () => {
+    stopCam();
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } } });
+    video.srcObject = stream;
+    $('.fc', view).classList.toggle('mirror', facing === 'user');
+    await video.play();
+  };
+  const draw = (lm, m) => {
+    if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!lm) return;
+    const X = p => p.x * canvas.width, Y = p => p.y * canvas.height, seen = p => (p.visibility ?? 1) > 0.5;
+    ctx.lineWidth = Math.max(3, canvas.width / 160); ctx.lineCap = 'round';
+    ctx.strokeStyle = m.ok ? 'rgba(161,132,255,.95)' : 'rgba(255,255,255,.45)';
+    for (const [a, b] of FORM.BONES) if (seen(lm[a]) && seen(lm[b])) { ctx.beginPath(); ctx.moveTo(X(lm[a]), Y(lm[a])); ctx.lineTo(X(lm[b]), Y(lm[b])); ctx.stroke(); }
+    ctx.fillStyle = '#fff';
+    for (const i of new Set(FORM.BONES.flat())) if (seen(lm[i])) { ctx.beginPath(); ctx.arc(X(lm[i]), Y(lm[i]), ctx.lineWidth * 0.9, 0, 7); ctx.fill(); }
+  };
+  const onRep = r => {
+    $('#fc-n', view).textContent = r.n;
+    const n0 = r.notes[0];
+    fb.className = 'fc-fb ' + r.grade;
+    fb.innerHTML = n0 ? `<b>${esc(n0.text.split(':')[0])}</b><span>${esc(n0.text.split(':').slice(1).join(':').trim() || 'Bir sonraki tekrarda dene')}</span>` : `<b>Temiz tekrar</b><span>Derinlik ve gövde açısı iyi</span>`;
+    clearTimeout(fbTimer); fb.classList.add('flash'); fbTimer = setTimeout(() => fb.classList.remove('flash'), 600);
+    speak(n0 ? `${r.n}. ${n0.say}` : String(r.n));
+  };
+  const loop = () => {
+    if (!alive || !stream) return;
+    raf = requestAnimationFrame(loop);
+    if (video.readyState < 2 || video.currentTime === lastT) return;
+    lastT = video.currentTime;
+    let lm = null;
+    try { lm = poseModel.detectForVideo(video, performance.now()).landmarks?.[0] || null; } catch { return; }
+    const m = FORM.measure(lm, video.videoWidth / video.videoHeight);
+    draw(lm, m);
+    say(!m.ok ? (m.why === 'far' ? 'Biraz yaklaş' : 'Tüm vücudun görünsün: telefonu uzaklaştır ya da geri çekil') : !m.sideView && sq.phase === 'up' ? 'Yan dön: kamera seni yandan görmeli' : '', true);
+    const r = sq.update(m, performance.now());
+    if (sq.live) $('#fc-bar', view).style.width = clamp(((sq.live.depth + 90) / 100) * 100, 0, 100) + '%';
+    if (r) onRep(r);
+  };
+  const start = async () => {
+    unlockSpeech();
+    $('#fc-intro', view).hidden = true;
+    say('Kamera açılıyor…');
+    try { await openCam(); }
+    catch { say(''); $('#fc-intro', view).hidden = false; toast('Kamera açılamadı: Ayarlar’dan kamera iznini kontrol et', 'x'); return; }
+    say('Model yükleniyor… (ilk seferde biraz sürer)');
+    try { await loadPose(); }
+    catch { stopCam(); say(''); $('#fc-intro', view).hidden = false; toast('Model yüklenemedi: ilk kullanım için internet gerekir', 'x'); return; }
+    if (!alive) return stopCam();
+    say('');
+    $('.fc-bottom', view).hidden = false;
+    if (db.settings.awake) keepAwake(true);
+    loop();
+  };
+  const finish = () => {
+    stopCam(); keepAwake(false);
+    const sm = FORM.summarize(sq.reps);
+    if (!sm.reps) return leave();
+    const word = sm.depth >= -8 ? 'Paralel ya da altı' : sm.depth >= -22 ? 'Paralele yakın' : 'Paralelin üstünde';
+    $('.fc', view).classList.add('done');
+    $('#fc-intro', view).hidden = false;
+    $('#fc-intro', view).innerHTML = `<div class="ic">${icon(sm.good === sm.reps ? 'trophy' : 'check')}</div><h2>${sm.reps} tekrar · ${sm.good} temiz</h2>
+      <div class="fc-sum"><div><b>${word}</b><span>ortalama derinlik</span></div><div><b class="num">${fmtInt(sm.lean)}°</b><span>gövde eğimi</span></div><div><b class="num">${fmtN(sm.downMs / 1000, 1)} sn</b><span>iniş süresi</span></div></div>
+      ${sm.issues.length ? `<ul>${sm.issues.map(i => `<li><b>${i.n} tekrarda:</b> ${esc(i.text)}</li>`).join('')}</ul>` : `<p class="muted">Tüm tekrarlarda derinlik, gövde açısı ve tempo iyiydi.</p>`}
+      <button class="btn" id="fc-again">${icon('play')} Bir set daha</button><button class="alt" id="fc-cancel">Kapat</button>`;
+    $('#fc-again', view).addEventListener('click', () => { location.replace('#/form/' + encodeURIComponent(ex.id)); route(); });
+    $('#fc-cancel', view).addEventListener('click', leave);
+  };
+  $('#fc-start', view).addEventListener('click', start);
+  $('#fc-cancel', view).addEventListener('click', leave);
+  $('#fc-back', view).addEventListener('click', leave);
+  $('#fc-end', view).addEventListener('click', finish);
+  $('#fc-flip', view).addEventListener('click', async () => { facing = facing === 'user' ? 'environment' : 'user'; if (stream) { try { await openCam(); loop(); } catch { toast('Kamera çevrilemedi', 'x'); } } });
+  return () => { alive = false; stopCam(); clearTimeout(fbTimer); keepAwake(false); document.body.classList.remove('bare'); };
 }
 
 function renderRoutine(id) {
@@ -2959,6 +3076,7 @@ function renderEx(id) {
     </div>
     <button class="btn ex-cta" id="ex-log">${icon(inSession ? 'chev' : 'plus')} ${inSession ? 'Antrenmanda bu harekete git' : db.session ? 'Antrenmana ekle ve set gir' : 'Set kaydet'}</button>
     ${!db.session ? '<div class="faint small" style="text-align:center;margin-top:8px">Hızlı bir antrenman başlar; istediğin kadar hareket ekleyebilirsin.</div>' : ''}
+    ${FORM_EX.has(ex.id) ? `<a class="slim coach-slim" href="#/form/${encodeURIComponent(ex.id)}"><div class="ic">${icon('video')}</div><div class="grow"><b>Form kontrolü <i class="beta">beta</i></b><span>Kamera tekrarlarını saysın, derinliğini ve gövde açını ölçsün</span></div>${icon('chev', 'chev')}</a>` : ''}
     ${exNote(ex.id) ? `<div style="margin-top:14px">${noteBox(ex)}</div>` : `<div style="text-align:center;margin-top:10px"><button class="lnk small" id="ex-note-add">${icon('edit')} Not ekle</button></div>`}
     <div class="seg"><button data-t="how">Nasıl yapılır</button><button data-t="chart">İlerleme</button></div>
     <div id="pane"></div>`;
@@ -3536,6 +3654,7 @@ function renderCredits() {
       ${row('Hareket çizimleri', `${EXERCISES.filter(e => e.art).length} hareket. Exercise data by RepDB (${L('https://repdb.co', 'repdb.co')}). Ücretsiz sürüm, uygulama içi kullanım lisansı.`)}
       ${row('Egzersiz ve esneme fotoğrafları', `${L('https://github.com/yuhonas/free-exercise-db', 'free-exercise-db')} (yuhonas). Lisans: ${L('https://unlicense.org', 'Unlicense')} (kamu malı). 720 piksele küçültüldü.`)}
       ${row('Hareket çizimleri ve vücut haritası', 'Bu uygulama için çizildi (tenis vuruşları, pilates hareketleri, reformer, ön/arka vücut haritası).')}
+      ${row('Form kontrolü (duruş tanıma)', `${L('https://github.com/google-ai-edge/mediapipe', 'MediaPipe')} Pose Landmarker (Google). Lisans: ${L('https://www.apache.org/licenses/LICENSE-2.0', 'Apache 2.0')}. Model telefonda çalışır; görüntü cihazdan çıkmaz.`)}
       ${row('3D insan modeli', `${L('https://quaternius.com', 'Quaternius')} · Universal Base Characters. Lisans: ${L('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0')} (kamu malı). Hareket pozları ve kas vurguları bu uygulama için hazırlandı.`)}
       ${row('3D görüntüleme', `${L('https://threejs.org', 'three.js')} (MIT).`)}
       ${row('Yazı tipi', `${L('https://github.com/Outfitio/Outfit-Fonts', 'Outfit')} (Outfit Project Authors). Lisans: ${L('https://openfontlicense.org', 'SIL Open Font License 1.1')}.`)}
