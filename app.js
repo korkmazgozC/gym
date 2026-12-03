@@ -372,8 +372,9 @@ function toast(msg, ic = 'check', action = null) {
 }
 function setHeader(title, { back = false, action = '', always = false, chip = false } = {}) {
   $('#top-title').textContent = title;
-  $('#top-left').innerHTML = chip && !back ? sportChipHTML() : '';
-  if (chip && !back) bindSportChip();
+  const showChip = chip && !back && multiSport();
+  $('#top-left').innerHTML = showChip ? sportChipHTML() : '';
+  if (showChip) bindSportChip();
   $('#back').hidden = !back;
   $('#top-action').innerHTML = action;
   top.classList.toggle('always', always);
@@ -1458,7 +1459,9 @@ function supersetSheet(idx, after) {
 }
 
 // ═════════════════════════ Spor modları (gym / tenis / pilates)
-const sport = () => (SPORTS[db.settings.sport] ? db.settings.sport : 'gym');
+// Tenis ve pilates isteğe bağlı: açık değilse uygulama yalnızca gym uygulamasıdır. Daha önce kullananlarda kendiliğinden açık kalır.
+const multiSport = () => db.settings.multiSport ?? (['tennis', 'pilates'].includes(db.settings.sport) || db.activities.some(a => a.sport === 'tennis' || a.sport === 'pilates'));
+const sport = () => (multiSport() && SPORTS[db.settings.sport] ? db.settings.sport : 'gym');
 const SPORT_TAB = { gym: ['lib', 'Hareketler', 'dumbbell'], tennis: ['tennis', 'Tenis', 'tennis'], pilates: ['pilates', 'Pilates', 'pilates'] };
 function renderTabs() {
   const tabs = [['today', 'Bugün', 'home'], SPORT_TAB[sport()], ['nutrition', 'Beslenme', 'fork'], ['hist', 'Geçmiş', 'calendar'], ['profile', 'Profil', 'user']];
@@ -3609,7 +3612,8 @@ function renderSettings() {
   const opt = (vals, cur, fmt) => vals.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${fmt(v)}</option>`).join('');
   view.innerHTML = pageHead('Uygulama', 'Ayarlar') + `
     <div class="sec" style="margin-top:6px"><h2>Spor</h2></div>
-    <div class="sport-pick">${Object.entries(SPORTS).map(([k, sp]) => `<button data-sport="${k}" class="${sport() === k ? 'on' : ''}">${icon(sp.icon)}<b>${sp.name}</b></button>`).join('')}</div>
+    ${multiSport() ? `<div class="sport-pick">${Object.entries(SPORTS).map(([k, sp]) => `<button data-sport="${k}" class="${sport() === k ? 'on' : ''}">${icon(sp.icon)}<b>${sp.name}</b></button>`).join('')}</div>` : ''}
+    <div class="form" ${multiSport() ? 'style="margin-top:10px"' : ''}><div class="setting"><span>Tenis ve pilates modları<small class="faint" style="display:block;font-weight:400">${multiSport() ? 'Kapatırsan kayıtların silinmez, yalnızca gizlenir' : 'Açarsan üstte spor seçici görünür'}</span></span>${switchHTML('s-multi', multiSport())}</div></div>
     ${sport() !== 'gym' ? `<div class="form" style="margin-top:10px"><div class="setting"><span>Seviyen</span><select id="s-level">${LEVEL_NAMES[sport()].map((n, i) => `<option value="${i + 1}" ${levelOf() === i + 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       ${sport() === 'pilates' ? `<div class="setting"><span>Nerede</span><select id="s-place">${[['mat', 'Evde / mat'], ['reformer', 'Stüdyo / reformer'], ['both', 'İkisi de']].map(([k, n]) => `<option value="${k}" ${(db.profile.place || 'mat') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}</div>` : ''}
     <div class="sec"><h2>Antrenman</h2></div>
@@ -3641,6 +3645,12 @@ function renderSettings() {
     db.settings.sport = b.dataset.sport; save(); renderTabs(); renderSettings();
     toast(`${SPORTS[b.dataset.sport].name} moduna geçildi`, SPORTS[b.dataset.sport].icon);
   }));
+  $('#s-multi').addEventListener('click', () => {
+    const on = !multiSport();
+    db.settings.multiSport = on; if (!on) db.settings.sport = 'gym';
+    save(); renderTabs(); renderSettings();
+    toast(on ? 'Tenis ve pilates açıldı' : 'Tenis ve pilates gizlendi', on ? 'check' : 'dumbbell');
+  });
   $('#s-level')?.addEventListener('change', e => { db.profile.level = +e.target.value; save(); });
   $('#s-place')?.addEventListener('change', e => { db.profile.place = e.target.value; save(); });
   const sw = (id, key, after) => $(id)?.addEventListener('click', e => { db.settings[key] = !e.currentTarget.classList.contains('on'); save(); e.currentTarget.classList.toggle('on', db.settings[key]); e.currentTarget.setAttribute('aria-checked', db.settings[key]); after?.(db.settings[key]); });
@@ -3680,9 +3690,11 @@ function renderWelcome(step = '0') {
   const sp = ob.sport;
   let body = '', foot = '';
   if (step === 0) {
-    body = `<div class="ob-logo">${icon('bolt')}</div><h1>Hoş geldin!<br>Hangi sporu yapıyorsun?</h1>
-      <p class="lead">Uygulama seçtiğin spora göre şekillenir. Daha sonra Ayarlar'dan değiştirebilirsin.</p>
-      ${Object.entries(SPORTS).map(([k, s]) => `<button class="choice ${sp === k ? 'on' : ''}" data-sport="${k}"><div class="ic">${icon(s.icon)}</div><div><b>${s.name}</b><span>${s.desc}</span></div></button>`).join('')}`;
+    const more = ob.more || sp !== 'gym';
+    body = `<div class="ob-logo">${icon('bolt')}</div><h1>Hoş geldin!${more ? '<br>Hangi sporu yapıyorsun?' : ''}</h1>
+      <p class="lead">${more ? "Uygulama seçtiğin spora göre şekillenir. Daha sonra Ayarlar'dan değiştirebilirsin." : 'Antrenmanlarını kaydet, ilerlemeni gör, 329 hareketi 3D gösterimle öğren. Ücretsiz, reklamsız; verilerin yalnızca telefonunda kalır.'}</p>
+      ${more ? '' : '<button class="lnk small" id="ob-more" style="display:block;margin:6px auto 0">Tenis ya da pilates için de kullanacağım</button>'}
+      ${Object.entries(SPORTS).filter(([k]) => more || k === 'gym').map(([k, s]) => `<button class="choice ${sp === k ? 'on' : ''}" data-sport="${k}"><div class="ic">${icon(s.icon)}</div><div><b>${s.name}</b><span>${s.desc}</span></div></button>`).join('')}`;
     foot = `<button class="btn" id="ob-next">Devam</button>`;
   } else if (step === 1) {
     const goals = [['lose', 'flame', 'Yağ yakmak', 'Kilo ver, sıkılaş'], ['maintain', 'heart', 'Formda kalmak', sp === 'tennis' ? 'Kondisyonunu ve oyununu koru' : 'Sağlıklı ve güçlü kal'],
@@ -3748,8 +3760,9 @@ function renderWelcome(step = '0') {
 
   const pick = (sel, fn) => $$(sel, view).forEach(b => b.addEventListener('click', () => { fn(b); $$(sel, view).forEach(x => x.classList.toggle('on', x === b)); }));
   $('#ob-back')?.addEventListener('click', () => go(step - 1));
-  $('#ob-skip')?.addEventListener('click', () => { db.settings.sport = ob.sport; finish(); });
+  $('#ob-skip')?.addEventListener('click', () => { db.settings.sport = ob.sport; if (ob.sport !== 'gym') db.settings.multiSport = true; finish(); });
   pick('[data-sport]', b => { ob.sport = b.dataset.sport; });
+  $('#ob-more')?.addEventListener('click', () => { ob.more = true; renderWelcome(step); });
   pick('[data-goal]', b => { ob.goal = b.dataset.goal; });
   pick('[data-level]', b => { ob.level = +b.dataset.level; });
   pick('#ob-place button', b => { ob.place = b.dataset.v; });
@@ -3761,7 +3774,7 @@ function renderWelcome(step = '0') {
     ob.health = [...set]; b.classList.toggle('on', set.has(b.dataset.k));
   }));
   $('#ob-next')?.addEventListener('click', () => {
-    if (step === 0) { db.settings.sport = ob.sport; if (ob.sport !== 'gym' && ob.days > 4) ob.days = 2; save(); renderTabs(); }
+    if (step === 0) { db.settings.sport = ob.sport; if (ob.sport !== 'gym') db.settings.multiSport = true; if (ob.sport !== 'gym' && ob.days > 4) ob.days = 2; save(); renderTabs(); }
     if (step === 3) {
       ob.age = Math.round(num($('#ob-age').value)); ob.height = Math.round(num($('#ob-h').value)); ob.weight = num($('#ob-w').value);
       if (!ob.sex || !ob.age || !ob.height || !ob.weight) return toast('Tüm alanları doldur', 'info');
