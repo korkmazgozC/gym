@@ -1388,3 +1388,23 @@ body.focus #rest { bottom: calc(var(--bottom) + 14px); }
 .sr.cur .sr-step { grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 1px; padding-left: 3px; padding-right: 3px; }
 .sr.cur .sr-step button { width: 34px; }
 .sr.cur .sr-step input { font-size: 25px; letter-spacing: -.02em; }
+
+/* ═══════════════ Vücut haritası: anatomik çizim */
+.bm-card { padding: 18px 8px 14px; background: var(--stage); }
+.bm-fig svg { max-height: 400px; }
+.mm { stroke: #14151f; stroke-width: 2.2; stroke-linejoin: round; }
+.bm-x { fill: #2b2c40; stroke: #14151f; stroke-width: 3; stroke-linejoin: round; }
+.mm.l0, .bm-legend i.l0, .dot.l0 { fill: #454760; background: #454760; }
+.mm.l1, .bm-legend i.l1, .dot.l1 { fill: #5b4bb0; background: #5b4bb0; }
+.mm.l2, .bm-legend i.l2, .dot.l2 { fill: #8a6cf0; background: #8a6cf0; }
+.mm.l3, .bm-legend i.l3, .dot.l3 { fill: #c4b0ff; background: #c4b0ff; }
+
+/* Takvim ısı haritası: gün içindeki set sayısına göre üç belirgin ton */
+.heat i { background: rgba(255, 255, 255, .06); }
+.heat i.l1, .heat-key i.l1 { background: #40367a; }
+.heat i.l2, .heat-key i.l2 { background: #7a61de; }
+.heat i.l3, .heat-key i.l3 { background: #c9b6ff; }
+.heat-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12.5px; color: var(--text-3); }
+.heat-key { display: inline-flex; align-items: center; gap: 4px; }
+.heat-key i { width: 11px; height: 11px; border-radius: 3px; }
+.heat-key i:first-of-type { margin-left: 4px; } .heat-key i:last-of-type { margin-right: 4px; }

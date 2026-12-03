@@ -3139,7 +3139,7 @@ function renderHist() {
       <div class="card"><b class="num">${db.workouts.length || dates.length}</b><span>Antrenman</span></div>
       <div class="card"><b class="num">${totalKcal >= 10000 ? fmtN(totalKcal / 1000) + 'k' : fmtInt(totalKcal)}</b><span>Toplam kcal</span></div>
     </div>
-    <div class="card" style="margin-top:10px"><div class="heat">${cells}</div><div class="faint small" style="margin-top:10px">Son 16 hafta</div></div>
+    <div class="card" style="margin-top:10px"><div class="heat">${cells}</div><div class="heat-foot"><span>Son 16 hafta</span><span class="heat-key">Az<i class="l1"></i><i class="l2"></i><i class="l3"></i>Çok set</span></div></div>
     ${tennisStats()}
     ${balance}
     ${dates.length ? '<div class="sec"><h2>Antrenmanlar</h2></div>' : `<div style="margin-top:14px">${emptyBox('calendar', 'Henüz antrenman yok', 'Bir antrenman başlat veya set kaydet.')}</div>`}
@@ -3537,7 +3537,8 @@ function renderCredits() {
       ${row('Egzersiz videoları', `${videoCount()} video, ${EXERCISES.filter(e => e.videos).length} hareket. Yazar: Goulart, ${L('https://wger.de', 'wger.de')}. Lisans: ${L('https://creativecommons.org/licenses/by-sa/4.0/deed.tr', 'CC BY-SA 4.0')}. Değişiklikler: 12 saniyeye kısaltıldı, 540p H.264'e dönüştürüldü, kapak görseli eklendi. Değiştirilmiş videolar da aynı lisansla paylaşılır.`)}
       ${row('Hareket çizimleri', `${EXERCISES.filter(e => e.art).length} hareket. Exercise data by RepDB (${L('https://repdb.co', 'repdb.co')}). Ücretsiz sürüm, uygulama içi kullanım lisansı.`)}
       ${row('Egzersiz ve esneme fotoğrafları', `${L('https://github.com/yuhonas/free-exercise-db', 'free-exercise-db')} (yuhonas). Lisans: ${L('https://unlicense.org', 'Unlicense')} (kamu malı). 720 piksele küçültüldü.`)}
-      ${row('Hareket çizimleri ve vücut haritası', 'Bu uygulama için çizildi (tenis vuruşları, pilates hareketleri, reformer, ön/arka vücut haritası).')}
+      ${row('Tenis ve pilates çizimleri', 'Bu uygulama için çizildi (tenis vuruşları, pilates hareketleri, reformer).')}
+      ${row('Vücut haritası (kas çizimi)', `${L('https://github.com/HichamELBSI/react-native-body-highlighter', 'react-native-body-highlighter')} · © 2022 ELABBASSI Hicham. Lisans: MIT.`)}
       ${row('3D insan modeli', `${L('https://quaternius.com', 'Quaternius')} · Universal Base Characters. Lisans: ${L('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0')} (kamu malı). Hareket pozları ve kas vurguları bu uygulama için hazırlandı.`)}
       ${row('3D görüntüleme', `${L('https://threejs.org', 'three.js')} (MIT).`)}
       ${row('Yazı tipi', `${L('https://github.com/Outfitio/Outfit-Fonts', 'Outfit')} (Outfit Project Authors). Lisans: ${L('https://openfontlicense.org', 'SIL Open Font License 1.1')}.`)}
