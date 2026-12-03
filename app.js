@@ -347,9 +347,9 @@ function renderWorkout() {
           <div class="dots">${[...Array(Math.max(it.sets, it.done))].map((_, k) => `<i class="${k < it.done ? 'on' : ''}"></i>`).join('')}</div></div>
           ${it.complete ? `<span class="wex-done">${icon('check')}</span>` : icon(i === s.cur ? 'down' : 'chev', 'chev')}</div>
         ${i === s.cur ? `<div class="wex-body">
+          ${noteBox(it.ex, 'w-note')}<div class="w-editor"></div>
           <div class="wex-actions"><a href="#/ex/${encodeURIComponent(it.exId)}">${icon('video')} Nasıl yapılır</a>
-            <button data-note="${i}">${icon('edit')} Not</button><button data-more="${i}">${icon('list')} Diğer</button></div>
-          ${noteBox(it.ex, 'w-note')}<div class="w-editor"></div></div>` : ''}
+            <button data-note="${i}">${icon('edit')} Not</button><button data-more="${i}">${icon('list')} Diğer</button></div></div>` : ''}
       </div>`).join('') || emptyBox('dumbbell', 'Hareket yok', 'Aşağıdan antrenmanına hareket ekle.')}</div>
     <button class="btn ghost" id="w-add" style="margin-top:12px">${icon('plus')} Hareket ekle</button>
     <button class="btn" id="w-finish2" style="margin-top:10px">${icon('check')} Antrenmanı bitir</button>
@@ -518,7 +518,7 @@ function renderSetEditor(box, ex, { target = null, since = null, onSaved = null 
       <div class="sr cur" data-k="0">${badge(r.kind, num)}
         <div class="sr-step"><button data-s="w" data-d="-1" aria-label="Kilo azalt">${icon('minus')}</button>${cell('in-w', wVal(r.w), 'decimal')}<button data-s="w" data-d="1" aria-label="Kilo artır">${icon('plus')}</button><em>${type === 'time' ? 'ek kg' : 'kg'}</em></div>
         <div class="sr-step"><button data-s="r" data-d="-1" aria-label="Azalt">${icon('minus')}</button>${cell('in-r', r.r, 'numeric')}<button data-s="r" data-d="1" aria-label="Artır">${icon('plus')}</button><em>${type === 'time' ? 'sn' : 'tekrar'}</em></div>
-        <button class="sr-ck go" aria-label="Seti tamamla">${icon('check')}</button></div>`;
+        <button class="sr-ck go" aria-label="Seti tamamla">${icon('check')}<span>Seti tamamla</span></button></div>`;
     return `<div class="sr" data-k="${k}">${badge(r.kind, num)}<span class="sr-p">${esc(prev)}</span>${cell('in-w', wVal(r.w), 'decimal')}<span class="sr-rv">${cell('in-r', r.r, 'numeric')}</span>
       <button class="sr-ck" aria-label="Seti tamamla">${icon('check')}</button></div>`;
   }).join('');
@@ -634,7 +634,7 @@ function renderToday() {
   const m = metrics();
   const doneToday = db.workouts.filter(w => w.date === today).sort((a, b) => b.end - a.end);
 
-  let html = todayHead(today) + ringsCard(today);
+  let html = todayHead(today);
 
   // 1) Ana eylem: antrenman
   if (db.session) {
@@ -671,7 +671,7 @@ function renderToday() {
   }
 
   // 2) Hafta ve günün hedefleri
-  html += weekBlock(today) + coachCard() + nutritionSummary(m, st, today);
+  html += ringsCard(today) + weekBlock(today) + coachCard() + nutritionSummary(m, st, today);
   if (!db.settings.reminderHint && db.workouts.length) html += `<div class="slim" id="rm-hint"><div class="ic" style="background:var(--fire-soft);color:var(--fire)">${icon('calendar')}</div>
     <a class="grow" href="#/reminders"><b>Antrenman günlerini hatırlatayım mı?</b><span>Takvimine bildirimli etkinlik ekle</span></a><button class="ibtn" id="rm-x" aria-label="Kapat">${icon('x')}</button></div>`;
   html += backupReminder();

@@ -1351,3 +1351,40 @@ body.focus #rest { bottom: calc(var(--bottom) + 14px); }
 .next.photo.art::before, .next.photo.art::after { display: none; }
 .next.photo.art > img.bgimg { filter: none; object-fit: contain; object-position: center bottom; inset: 8px 6px auto auto; width: 46%; height: calc(100% - 8px - 104px); z-index: 0; }
 .next.photo.art h2, .next.photo.art .meta-line { max-width: 56%; }
+
+/* ═══════════════ Hiyerarşi: okunur küçük yazılar, daha az kutu, ekranda tek kahraman */
+:root { --text-2: #b3b4c9; --text-3: #8789a3; }
+#tabs a { color: var(--text-3); font-size: 11px; }
+#tabs a.on { color: var(--text); }
+.card-label, .sr-h { color: var(--text-3); font-size: 12px; }
+/* Bugün: halkalar ve hafta şeridi tek kart; günün hedefleri kutusuz liste */
+.rings-card { margin-top: 12px; }
+.rings-card:has(+ .wstrip) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: transparent; }
+.rings-card + .wstrip { margin-top: 0 !important; border-top-left-radius: 0; border-top-right-radius: 0; border-top-color: var(--line); padding-top: 14px; }
+.rings-card + .wstrip .wstrip-top { display: none; }
+.rings-card + .wstrip .wdays { margin-top: 0; }
+.card.quests { background: none; border-color: transparent; padding: 0 4px; }
+.quest { padding: 13px 0; }
+
+/* ═══════════════ Antrenman: sıradaki set büyük, tek ve net bir onay düğmesi; ikincil bağlantılar altta ve sessiz */
+.sr.cur { grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr); row-gap: 10px; padding: 12px 10px; }
+.sr.cur .sr-step { grid-template-columns: 42px minmax(0, 1fr) 42px; padding: 4px 4px 18px; border-radius: 16px; }
+.sr.cur .sr-step input { height: 50px; font-size: 30px; font-weight: 700; }
+.sr.cur .sr-step button { width: 42px; height: 50px; border-radius: 13px; }
+.sr.cur .sr-step button svg.i { width: 18px; height: 18px; }
+.sr.cur .sr-step em { font-size: 12px; bottom: 3px; color: var(--text-2); }
+.sr.cur .sr-ck.go { grid-column: 1 / -1; width: 100%; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 16px var(--font-d); }
+.sr-hint { font-size: 13.5px; }
+.wex-actions { display: flex; justify-content: center; gap: 22px; margin: 14px 0 2px; }
+.wex-actions a, .wex-actions button { display: inline-flex; align-items: center; gap: 6px; width: auto; height: auto; padding: 4px 2px; background: none; border: 0; border-radius: 0; color: var(--text-2); font-size: 13.5px; font-weight: 600; }
+.wex-actions svg.i { width: 15px; height: 15px; }
+.sr.cur { display: flex; flex-wrap: wrap; gap: 10px 8px; }
+.sr.cur .sr-step { order: 1; flex: 1 1 40%; min-width: 0; grid-template-columns: 38px minmax(0, 1fr) 38px; }
+.sr.cur .sr-step button { width: 38px; }
+.sr.cur .sr-step input { font-size: 28px; padding: 0; min-width: 0; width: 100%; }
+.sr.cur .sr-n { order: 2; width: 46px; height: 54px; border-radius: 16px; font-size: 16px; }
+.sr.cur .sr-ck.go { order: 3; flex: 1; width: auto; }
+.wex-actions a, .wex-actions button { white-space: nowrap; }
+.sr.cur .sr-step { grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 1px; padding-left: 3px; padding-right: 3px; }
+.sr.cur .sr-step button { width: 34px; }
+.sr.cur .sr-step input { font-size: 25px; letter-spacing: -.02em; }
