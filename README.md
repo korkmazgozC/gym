@@ -27,7 +27,7 @@ iPhone ve Android'de uygulama gibi çalışan, **internet olmadan da kullanılab
 
 **Antrenman**
 - Hedefine ve haftada kaç gün spor yapabildiğine göre **otomatik program** (Tüm Vücut, Üst/Alt, İtme/Çekme/Bacak) ya da kendi programın
-- Antrenman ekranında set set kayıt: önceki antrenmanın değerleri, ısınma setleri, **dinlenme sayacı**
+- **Set tablosu:** planlanan setler önceki değerlerle hazır gelir, tek dokunuşla tamamlanır; ısınma / drop set / tükeniş, RPE, geri alma, odak modu ve **dinlenme sayacı**
 - **İlerleme önerisi:** geçen sefer hedef tekrarların hepsini yaptıysan ağırlığı artırmayı, yapamadıysan tekrarı artırmayı önerir
 - **Hareket değiştirme:** makine doluysa aynı kası çalıştıran alternatiflerden birine tek dokunuşla geç
 - **Süperset:** iki hareketi art arda yap; uygulama aradaki dinlenmeyi atlar, tur bitince dinlenme başlar
@@ -37,7 +37,7 @@ iPhone ve Android'de uygulama gibi çalışan, **internet olmadan da kullanılab
 - **Hatırlatıcılar:** antrenman günlerin iPhone Takvim'e bildirimli etkinlik olarak eklenir; su/protein bildirimi için Kestirmeler rehberi
 
 **Hareketler**
-- 6 bölgede ve 21 alt grupta (biceps, triceps, ön kol, üst göğüs…) **154 hareket**, Türkçe adlarıyla (uluslararası adı altında)
+- 7 bölgede ve 27 alt grupta (biceps, triceps, ön kol, üst göğüs…) **329 hareket**, Türkçe adlarıyla (uluslararası adı altında)
 - Her harekette **parmakla döndürülebilen 3D gösterim**: halter, dambıl, sehpa, kablo, barfiks barı gibi ekipmanlarla; çalışan kas renkli. 41 harekette ayrıca gerçek **video**, diğerlerinde fotoğraf
 - Ekipmana göre filtre (halter, dambıl, makine, kablo, vücut ağırlığı)
 - Akıllı arama: Türkçe/İngilizce ikinci isimler ve takma adlar ("barfiks" = "pull up", "lat çekiş"), Türkçe karakter ve yazım hatası toleransı
@@ -106,7 +106,8 @@ Framework ve derleme adımı olmadan düz HTML, CSS ve JavaScript (ES modülleri
 | `sports.js` | Tenis ve pilates içerikleri: vuruşlar, programlar, rutinler, seanslar |
 | `figure.js` | Hareketli çizim motoru (2D figür, reformer) |
 | `figure3d.js` | 3D gösterim: pozları insan modelinin iskeletine uygular, salon ekipmanı, kas vurgusu, 360° döndürme |
-| `gymfigs.js` | 154 gym hareketinin 3D pozları ve ekipmanı |
+| `gymfigs.js` | Gym hareketlerinin 3D pozları ve ekipmanı |
+| `tools/add_exercises.py` | Yeni hareketleri (`tools/new_exercises.tsv`, `tools/newex_out*.json`) fotoğraflarıyla kütüphaneye ekler |
 | `models/` | 3D insan modeli (Quaternius, CC0) |
 | `foods.js` | Yiyecek veritabanı (539 besin + 115 malzeme, ev ölçüleri); `tools/build_foods.py` üretir |
 | `tools/build_foods.py` | Besin değerlerini USDA verisinden ve Türk tariflerinden hesaplar (`tools/usda_subset.json`) |

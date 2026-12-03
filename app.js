@@ -345,13 +345,15 @@ function suggest(ex, t, last) {
 const view = $('#view');
 const top = $('#top');
 let toastTimer;
-function toast(msg, ic = 'check') {
+function toast(msg, ic = 'check', action = null) {
   const t = $('#toast');
-  t.innerHTML = `${icon(ic)}<span>${esc(msg)}</span>`;
+  t.innerHTML = `${icon(ic)}<span>${esc(msg)}</span>${action ? `<button class="toast-act">${esc(action.label)}</button>` : ''}`;
   t.hidden = false;
+  t.classList.toggle('has-act', !!action);
   t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.hidden = true), 2400);
+  toastTimer = setTimeout(() => (t.hidden = true), action ? 6000 : 2400);
+  if (action) $('.toast-act', t).addEventListener('click', () => { t.hidden = true; action.fn(); });
 }
 function setHeader(title, { back = false, action = '', always = false, chip = false } = {}) {
   $('#top-title').textContent = title;
@@ -442,6 +444,7 @@ setInterval(() => {
 // ═════════════════════════ Antrenman oturumu
 function startSession(day) {
   if (db.session && !confirm('Devam eden bir antrenman var. Onu bitirmeden yenisini başlatmak ister misin?')) { location.hash = '#/workout'; return; }
+  for (const k in drafts) delete drafts[k];
   db.session = { id: uid(), start: Date.now(), key: day?.key || 'free', name: day?.name || 'Serbest antrenman', items: (day?.items || []).map(i => ({ exId: i.exId, sets: i.sets, min: i.min, max: i.max })), cur: 0 };
   save();
   location.hash = '#/workout';
@@ -474,17 +477,21 @@ function renderWorkout() {
   const s = db.session;
   if (!s) { location.replace('#/today'); return; }
   setHeader(s.name, { always: true, action: `<button class="top-btn" id="w-finish">Bitir</button>` });
+  $('#top-left').innerHTML = `<button class="nav-back" id="w-min" aria-label="Küçült">${icon('down')}</button>`;
+  $('#w-min').addEventListener('click', () => (location.hash = '#/today'));
+  document.body.classList.add('focus');
   const sets = sessionSets();
   const st = setStats(sets);
   const day = withProgress(s, s.start);
   if (s.cur >= day.items.length) s.cur = Math.max(0, day.items.length - 1);
   const ssl = ssLabels(s);
-  view.innerHTML = pageHead(`Başladı ${new Date(s.start).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`, s.name) + `
-    <div class="w-hero">
-      <div class="time"><b id="w-time">${fmtDur(Date.now() - s.start)}</b><span>Süre</span></div>
-      <div><b>${st.sets}</b><span>Set</span></div>
-      <div><b>${fmtInt(st.kcal)}</b><span>kcal</span></div>
+  const doneN = day.items.filter(i => i.complete).length;
+  view.innerHTML = `
+    <div class="w-top">
+      <div class="w-clock"><b id="w-time" class="num">${fmtDur(Date.now() - s.start)}</b><span>${doneN} / ${day.items.length} hareket</span></div>
+      <div class="w-kpi"><div><b class="num">${st.sets}</b><span>set</span></div><div><b class="num">${fmtInt(st.volume)}</b><span>kg hacim</span></div><div><b class="num">${fmtInt(st.kcal)}</b><span>kcal</span></div></div>
     </div>
+    <div class="w-segs">${day.items.map((it, i) => `<i class="${it.complete ? 'on' : it.done ? 'part' : ''} ${i === s.cur ? 'cur' : ''}"></i>`).join('')}</div>
     <div style="margin-top:14px">${day.items.map((it, i) => `
       <div class="wex ${i === s.cur ? 'open' : ''} ${it.complete ? 'done' : ''} ${it.ss ? 'ss' : ''} ${it.ss && day.items[i + 1]?.ss === it.ss ? 'ss-next' : ''} ${it.ss && day.items[i - 1]?.ss === it.ss ? 'ss-prev' : ''}" data-i="${i}">
         <div class="wex-head">${thumb(it.ex)}<div class="grow"><div class="name">${esc(it.ex.name)}${it.ex.en ? `<span class="en">${esc(it.ex.en)}</span>` : ''}</div>
@@ -492,9 +499,8 @@ function renderWorkout() {
           <div class="dots">${[...Array(Math.max(it.sets, it.done))].map((_, k) => `<i class="${k < it.done ? 'on' : ''}"></i>`).join('')}</div></div>
           ${it.complete ? `<span class="wex-done">${icon('check')}</span>` : icon(i === s.cur ? 'down' : 'chev', 'chev')}</div>
         ${i === s.cur ? `<div class="wex-body">
-          <div class="wex-actions"><a href="#/ex/${encodeURIComponent(it.exId)}">${icon('video')} Video</a>
-            <button data-swap="${i}">${icon('swap')} Değiştir</button><button data-note="${i}">${icon('edit')} Not</button>
-            <button data-ss="${i}" class="${it.ss ? 'on' : ''}">${icon('bolt')} Süperset</button></div>
+          <div class="wex-actions"><a href="#/ex/${encodeURIComponent(it.exId)}">${icon('video')} Nasıl yapılır</a>
+            <button data-note="${i}">${icon('edit')} Not</button><button data-more="${i}">${icon('list')} Diğer</button></div>
           ${noteBox(it.ex, 'w-note')}<div class="w-editor"></div></div>` : ''}
       </div>`).join('') || emptyBox('dumbbell', 'Hareket yok', 'Aşağıdan antrenmanına hareket ekle.')}</div>
     <button class="btn ghost" id="w-add" style="margin-top:12px">${icon('plus')} Hareket ekle</button>
@@ -506,10 +512,9 @@ function renderWorkout() {
     s.cur = s.cur === i ? -1 : i; save(); rerenderWorkout();
   }));
   const open = day.items[s.cur];
-  $('[data-swap]', view)?.addEventListener('click', () => swapSheet(s.cur, () => rerenderWorkout(true)));
   $('[data-note]', view)?.addEventListener('click', () => noteSheet(open.ex, () => rerenderWorkout()));
   $('#w-note', view)?.addEventListener('click', () => noteSheet(open.ex, () => rerenderWorkout()));
-  $('[data-ss]', view)?.addEventListener('click', () => supersetSheet(s.cur, () => rerenderWorkout(true)));
+  $('[data-more]', view)?.addEventListener('click', () => exerciseMenu(s.cur));
   if (open) {
     renderSetEditor($('.w-editor', view), open.ex, {
       target: open, since: s.start,
@@ -531,10 +536,10 @@ function renderWorkout() {
             if (nextInRound !== undefined) { stopRest(); s.cur = nextInRound; toast(`Dinlenmeden: ${d.items[nextInRound].ex.name}`, 'bolt'); }
             else if (first !== undefined) { s.cur = first; toast('Tur tamam · şimdi dinlen', 'pause'); }
             else advance();
-          } else if (it.done === it.sets) advance();
+          } else if (it.done === it.sets && !(drafts[it.exId] || []).length) advance();
           save();
         }
-        rerenderWorkout(true);
+        rerenderWorkout(!!saved && s.cur !== day.items.indexOf(open));
       },
     });
   }
@@ -547,7 +552,31 @@ function renderWorkout() {
     db.session = null; save(); location.hash = '#/today';
   });
   if (db.settings.awake) keepAwake(true);
-  return () => keepAwake(false);
+  return () => { keepAwake(false); document.body.classList.remove('focus'); };
+}
+// Hareket menüsü: değiştir, süperset, sırayı değiştir, çıkar
+function exerciseMenu(idx) {
+  const s = db.session, it = s.items[idx], ex = getEx(it.exId);
+  const row = (id, ic, title, sub, cls = '') => `<button class="link-row ${cls}" data-act="${id}" style="width:100%;text-align:left"><div class="ic" style="background:var(--surface-2)">${icon(ic)}</div><div class="grow"><div style="font-weight:600">${title}</div>${sub ? `<div class="faint small">${sub}</div>` : ''}</div></button>`;
+  const { el, close } = openSheet(`<div class="sheet-title">${esc(ex.name)}</div><div class="list">
+    ${row('swap', 'swap', 'Hareketi değiştir', 'Makine doluysa aynı kası çalıştıran bir alternatif seç')}
+    ${row('ss', 'bolt', it.ss ? 'Süperseti düzenle' : 'Süperset yap', 'Başka bir hareketle dinlenmeden art arda')}
+    ${idx > 0 ? row('up', 'up', 'Yukarı taşı', '') : ''}${idx < s.items.length - 1 ? row('down', 'down', 'Aşağı taşı', '') : ''}
+    ${row('del', 'x', 'Antrenmandan çıkar', 'Kaydettiğin setler silinmez')}</div>`);
+  const move = d => { const j = idx + d; [s.items[idx], s.items[j]] = [s.items[j], s.items[idx]]; s.cur = j; cleanSupersets(s); save(); close(); rerenderWorkout(true); };
+  $$('[data-act]', el).forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.act;
+    if (a === 'up') return move(-1);
+    if (a === 'down') return move(1);
+    close();
+    if (a === 'swap') return swapSheet(idx, () => rerenderWorkout(true));
+    if (a === 'ss') return supersetSheet(idx, () => rerenderWorkout(true));
+    if (a === 'del') {
+      const removed = s.items.splice(idx, 1)[0];
+      cleanSupersets(s); s.cur = Math.min(idx, s.items.length - 1); save(); rerenderWorkout();
+      toast('Hareket çıkarıldı', 'x', { label: 'Geri al', fn: () => { s.items.splice(idx, 0, removed); s.cur = idx; save(); rerenderWorkout(); } });
+    }
+  }));
 }
 function rerenderWorkout(scrollToOpen) {
   const y = scrollY;
@@ -597,8 +626,13 @@ function renderSummary(id) {
   $('#w-note-in').addEventListener('blur', e => { w.note = e.target.value.trim() || undefined; save(); });
 }
 
-// ═════════════════════════ Set girişi (antrenman ekranında)
+// ═════════════════════════ Set tablosu (antrenman ekranında)
+// Her satır bir set: planlanan setler önceki değerlerle hazır gelir, tike dokununca kaydedilir.
+// Tamamlanmış bir setin tikine dokunmak onu geri alır. Set numarasına dokununca tür (ısınma, drop, tükeniş) ve zorluk (RPE) seçilir.
 const drafts = {};
+const SET_KINDS = [['n', 'Normal', ''], ['warm', 'Isınma', 'I'], ['drop', 'Drop set', 'D'], ['fail', 'Tükeniş', 'T']];
+const kindOf = s => (s.warm ? 'warm' : s.kind || 'n');
+const kindMark = k => SET_KINDS.find(x => x[0] === k)?.[2] || '';
 function renderSetEditor(box, ex, { target = null, since = null, onSaved = null } = {}) {
   const type = ex.type || 'weight';
   const today = dayKey();
@@ -607,98 +641,138 @@ function renderSetEditor(box, ex, { target = null, since = null, onSaved = null 
   const last = lastSessionSets(ex, ids);
   const sug = suggest(ex, target, last);
   const work = working(list);
-  if (!drafts[ex.id]) {
-    const ref = work.at(-1);
-    drafts[ex.id] = ref ? { w: ref.w, r: ref.r, warm: false }
-      : { w: sug.w ?? (last.at(-1)?.w ?? (type === "weight" ? ((ex.met || 5) >= 6 ? 20 : 8) : 0)), r: sug.r, warm: false };
-  }
-  const d = drafts[ex.id];
+  const planned = target?.sets || 3;
   const rStep = type === 'time' ? 5 : 1;
-  let wi = 0;
-  const prevFor = s => (s.warm ? '—' : last[wi] ? fmtSet(ex, last[wi++]) : (wi++, '—'));
+  const base = () => {
+    const ref = work.at(-1);
+    return ref ? { w: ref.w, r: ref.r } : { w: sug.w ?? (last.at(-1)?.w ?? (type === 'weight' ? ((ex.met || 5) >= 6 ? 20 : 8) : 0)), r: sug.r };
+  };
+  // Bekleyen satırlar: planlanan set sayısına tamamlanır; kullanıcı fazladan satır ekleyebilir
+  const rows = (drafts[ex.id] ||= []);
+  while (rows.filter(r => r.kind !== 'warm').length < planned - work.length - (rows.cut || 0)) rows.push({ ...(rows.at(-1) && rows.at(-1).kind !== 'warm' ? { w: rows.at(-1).w, r: rows.at(-1).r } : base()), kind: 'n' });
+  const redraw = () => renderSetEditor(box, ex, { target, since, onSaved });
+  const done = s => (onSaved ? onSaved(s) : redraw());
+
+  let n = 0, wi = 0;
+  const prevTxt = k => (k === 'warm' ? '—' : last[wi] ? fmtSet(ex, last[wi++]) : (wi++, '—'));
+  const badge = (k, num) => `<button class="sr-n ${k}" aria-label="Set türü">${kindMark(k) || num}</button>`;
+  const cell = (cls, val, mode) => `<input class="${cls}" inputmode="${mode}" value="${val}" aria-label="${cls === 'in-w' ? 'Kilo' : type === 'time' ? 'Süre' : 'Tekrar'}">`;
+  const wVal = v => fmtN(v, 2), first = rows[0];
+  const doneRows = list.map(s => {
+    const k = kindOf(s);
+    return `<div class="sr done" data-id="${s.id}">${badge(k, k === 'warm' ? '' : ++n)}<span class="sr-p">${esc(prevTxt(k))}</span>
+      ${cell('in-w', wVal(s.w), 'decimal')}<span class="sr-rv">${cell('in-r', s.r, 'numeric')}${s.rpe ? `<i>@${fmtN(s.rpe, 1)}</i>` : ''}${isPR(ex, s) ? `<i class="pr">${icon('trophy')}</i>` : ''}</span>
+      <button class="sr-ck on" aria-label="Seti geri al">${icon('check')}</button></div>`;
+  }).join('');
+  const pendRows = rows.map((r, k) => {
+    const num = r.kind === 'warm' ? '' : ++n, prev = prevTxt(r.kind);
+    if (k === 0) return `<div class="sr-hint">${prev !== '—' ? `Önceki: <b>${esc(prev)}</b>` : target ? `Hedef: <b>${schemeText(target, ex)}</b>` : 'İlk setin'}${r.rpe ? ` · RPE ${fmtN(r.rpe, 1)}` : ''}</div>
+      <div class="sr cur" data-k="0">${badge(r.kind, num)}
+        <div class="sr-step"><button data-s="w" data-d="-1" aria-label="Kilo azalt">${icon('minus')}</button>${cell('in-w', wVal(r.w), 'decimal')}<button data-s="w" data-d="1" aria-label="Kilo artır">${icon('plus')}</button><em>${type === 'time' ? 'ek kg' : 'kg'}</em></div>
+        <div class="sr-step"><button data-s="r" data-d="-1" aria-label="Azalt">${icon('minus')}</button>${cell('in-r', r.r, 'numeric')}<button data-s="r" data-d="1" aria-label="Artır">${icon('plus')}</button><em>${type === 'time' ? 'sn' : 'tekrar'}</em></div>
+        <button class="sr-ck go" aria-label="Seti tamamla">${icon('check')}</button></div>`;
+    return `<div class="sr" data-k="${k}">${badge(r.kind, num)}<span class="sr-p">${esc(prev)}</span>${cell('in-w', wVal(r.w), 'decimal')}<span class="sr-rv">${cell('in-r', r.r, 'numeric')}</span>
+      <button class="sr-ck" aria-label="Seti tamamla">${icon('check')}</button></div>`;
+  }).join('');
 
   box.innerHTML = `
-    ${!work.length ? (last.length
-      ? `<button class="sug" id="sug-apply" style="margin-bottom:10px"><span class="ic">${icon(sug.up ? 'trend' : 'bulb')}</span>
-          <div class="grow"><b>Öneri: ${esc(sug.title)}</b><span>${esc(sug.sub)}</span></div><span class="go">Uygula</span></button>`
-      : `<div class="target-hint">${icon('bulb')} İlk kez: rahatça 2–3 tekrar daha yapabileceğin bir ağırlıkla başla.</div>`) : ''}
-    <div class="sets">
-      <div class="sets-h"><span>Set</span><span>Önceki</span><span>${type === 'time' ? 'Süre' : 'Kg'}</span><span>${type === 'time' ? 'Kg' : 'Tekrar'}</span><span></span></div>
-      ${list.length ? (() => { let n = 0; return list.map(s => `<div class="set-r" data-edit="${s.id}">
-        <span class="n ${s.warm ? 'warm' : ''}">${s.warm ? 'I' : ++n}</span><span class="p">${esc(prevFor(s))}</span>
-        <span class="v">${type === 'time' ? `${s.r} sn` : fmtN(s.w)}</span>
-        <span class="v">${type === 'time' ? (s.w ? fmtN(s.w) : '—') : s.r}${isPR(ex, s) ? `<span class="pr">${icon('trophy')}</span>` : ''}</span>
-        <span class="del" aria-label="Düzenle">${icon('edit')}</span></div>`).join(''); })()
-      : `<div class="sets-empty">${target ? `Hedef: <b>${schemeText(target, ex)}</b>. ` : ''}Aşağıdan ilk setini gir.</div>`}
+    ${!work.length && last.length && first && (sug.w !== first.w || sug.r !== first.r) ? `<button class="sug" id="sug-apply" style="margin-bottom:10px"><span class="ic">${icon(sug.up ? 'trend' : 'bulb')}</span>
+      <div class="grow"><b>Öneri: ${esc(sug.title)}</b><span>${esc(sug.sub)}</span></div><span class="go">Uygula</span></button>`
+    : !work.length && last.length ? `<div class="target-hint">${icon(sug.up ? 'trend' : 'bulb')} <span><b>${esc(sug.title)}</b> · ${esc(sug.sub)}</span></div>`
+      : !work.length ? `<div class="target-hint">${icon('bulb')} İlk kez: rahatça 2–3 tekrar daha yapabileceğin bir ağırlıkla başla.</div>` : ''}
+    <div class="srs">
+      <div class="sr-h"><span>Set</span><span>Önceki</span><span>${type === 'time' ? 'Ek kg' : 'Kg'}</span><span>${type === 'time' ? 'Sn' : 'Tekrar'}</span><span></span></div>
+      ${doneRows}${pendRows}
     </div>
-    <div class="composer card">
-      <div class="steppers">
-        <div class="stepper"><label>${type === 'weight' ? 'Ağırlık · kg' : 'Ek ağırlık · kg'}</label><div class="ctl"><button data-s="w" data-d="-1" aria-label="Azalt">${icon('minus')}</button>
-          <input class="in-w" inputmode="decimal" value="${fmtN(d.w, 2)}"><button data-s="w" data-d="1" aria-label="Artır">${icon('plus')}</button></div></div>
-        <div class="stepper"><label>${type === 'time' ? 'Süre · sn' : 'Tekrar'}</label><div class="ctl"><button data-s="r" data-d="-1" aria-label="Azalt">${icon('minus')}</button>
-          <input class="in-r" inputmode="numeric" value="${d.r}"><button data-s="r" data-d="1" aria-label="Artır">${icon('plus')}</button></div></div>
-      </div>
-      <div class="composer-foot">
-        <button class="chip-toggle ${d.warm ? 'on' : ''}" id="warm-sw" aria-pressed="${d.warm}">${icon('flame')} Isınma</button>
-        <button class="btn add-set">${icon('check')} ${d.warm ? 'Isınma setini kaydet' : 'Seti tamamla'}</button>
-      </div>
-    </div>`;
+    <button class="sr-add">${icon('plus')} Set ekle</button>`;
 
-  const inW = $('.in-w', box), inR = $('.in-r', box);
-  const redraw = () => renderSetEditor(box, ex, { target, since, onSaved });
-  inW.addEventListener('change', () => { d.w = Math.max(0, num(inW.value)); inW.value = fmtN(d.w, 2); });
-  inR.addEventListener('change', () => { d.r = Math.max(0, Math.round(num(inR.value))); inR.value = d.r; });
-  $$('.stepper button', box).forEach(b => b.addEventListener('click', () => {
-    const dir = +b.dataset.d;
-    if (b.dataset.s === 'w') { d.w = Math.max(0, Math.round((num(inW.value) + dir * db.settings.step) * 100) / 100); inW.value = fmtN(d.w, 2); }
-    else { d.r = Math.max(0, Math.round(num(inR.value)) + dir * rStep); inR.value = d.r; }
-  }));
-  $('#warm-sw', box).addEventListener('click', () => { d.w = num(inW.value); d.r = Math.round(num(inR.value)); d.warm = !d.warm; redraw(); });
-  $('#sug-apply', box)?.addEventListener('click', () => { if (sug.w != null) d.w = sug.w; d.r = sug.r; d.warm = false; redraw(); });
-  $('.add-set', box).addEventListener('click', () => {
-    d.w = Math.max(0, num(inW.value));
-    d.r = Math.max(0, Math.round(num(inR.value)));
-    if (!d.r) return toast(type === 'time' ? 'Süre gir' : 'Tekrar sayısı gir', 'info');
-    const s = { id: uid(), exId: ex.id, date: today, ts: Date.now(), w: d.w, r: d.r };
-    if (d.warm) s.warm = true;
-    db.sets.push(s);
-    if (db.session) addToSession(ex.id);
-    save();
-    if (isPR(ex, s)) celebratePR(ex, s);
-    else if (!onSaved) toast(s.warm ? 'Isınma seti kaydedildi' : 'Set kaydedildi');
-    unlockAudio(); unlockSpeech();
-    startRest(s.warm ? Math.min(db.settings.rest, 60) : db.settings.rest);
-    d.warm = false;
-    onSaved ? onSaved(s) : redraw();
+  const readRow = el => ({ w: Math.max(0, num($('.in-w', el).value)), r: Math.max(0, Math.round(num($('.in-r', el).value))) });
+  // Tamamlanmış setler: değer değişince kaydı güncelle, tike dokununca geri al
+  $$('.sr.done', box).forEach(el => {
+    const s = db.sets.find(x => x.id === el.dataset.id);
+    $$('input', el).forEach(inp => inp.addEventListener('change', () => {
+      const v = readRow(el);
+      if (!v.r) return redraw();
+      s.w = v.w; s.r = v.r; save(); done(null);
+    }));
+    $('.sr-ck', el).addEventListener('click', () => {
+      db.sets = db.sets.filter(x => x.id !== s.id);
+      rows.unshift({ w: s.w, r: s.r, kind: kindOf(s), rpe: s.rpe, touched: true });
+      save(); stopRest(); toast('Set geri alındı', 'back'); done(null);
+    });
+    $('.sr-n', el).addEventListener('click', () => setKindSheet(ex, s, null, () => done(null)));
   });
-  $$('.set-r[data-edit]', box).forEach(row => row.addEventListener('click', () => {
-    const s = db.sets.find(x => x.id === row.dataset.edit);
-    if (s) editSetSheet(ex, s, () => (onSaved ? onSaved(null) : redraw()));
-  }));
+  // Bekleyen satırlar
+  $$('.sr[data-k]', box).forEach(el => {
+    const k = +el.dataset.k, row = rows[k];
+    const sync = () => { Object.assign(row, readRow(el), { touched: true }); };
+    $$('input', el).forEach(inp => {
+      inp.addEventListener('focus', () => inp.select());
+      inp.addEventListener('change', () => { sync(); $('.in-w', el).value = wVal(row.w); $('.in-r', el).value = row.r; });
+    });
+    $$('.sr-step button', el).forEach(b => b.addEventListener('click', () => {
+      sync();
+      if (b.dataset.s === 'w') row.w = Math.max(0, Math.round((row.w + +b.dataset.d * db.settings.step) * 100) / 100);
+      else row.r = Math.max(0, row.r + +b.dataset.d * rStep);
+      $('.in-w', el).value = wVal(row.w); $('.in-r', el).value = row.r;
+    }));
+    $('.sr-n', el).addEventListener('click', () => { sync(); setKindSheet(ex, null, { rows, k }, redraw); });
+    $('.sr-ck', el).addEventListener('click', () => {
+      sync();
+      if (!row.r) return toast(type === 'time' ? 'Süre gir' : 'Tekrar sayısı gir', 'info');
+      const s = { id: uid(), exId: ex.id, date: today, ts: Date.now(), w: row.w, r: row.r };
+      if (row.kind === 'warm') s.warm = true; else if (row.kind !== 'n') s.kind = row.kind;
+      if (row.rpe) s.rpe = row.rpe;
+      db.sets.push(s);
+      rows.splice(k, 1);
+      // Dokunulmamış sonraki satırlar bu setin değerlerini izler
+      if (!s.warm) rows.forEach(x => { if (!x.touched && x.kind !== 'warm') { x.w = s.w; x.r = s.r; } });
+      if (db.session) addToSession(ex.id);
+      save();
+      if (navigator.vibrate) navigator.vibrate(12);
+      if (isPR(ex, s)) celebratePR(ex, s);
+      unlockAudio(); unlockSpeech();
+      // Drop set bekliyorsa dinlenmeden devam edilir
+      if (rows[0]?.kind === 'drop') stopRest(); else startRest(s.warm ? Math.min(db.settings.rest, 60) : db.settings.rest);
+      done(s);
+    });
+  });
+  $('#sug-apply', box)?.addEventListener('click', () => { rows.forEach(x => { if (x.kind !== 'warm') { if (sug.w != null) x.w = sug.w; x.r = sug.r; x.touched = false; } }); redraw(); });
+  $('.sr-add', box).addEventListener('click', () => { const ref = rows.at(-1) || base(); rows.push({ w: ref.w, r: ref.r, kind: 'n', touched: true }); redraw(); });
 }
 
-function editSetSheet(ex, s, after) {
-  const type = ex.type || 'weight';
-  let warm = !!s.warm;
+// Set türü, zorluk (RPE) ve silme. s: kayıtlı set; pend: { rows, k } bekleyen satır
+function setKindSheet(ex, s, pend, after) {
+  const cur = s ? { kind: kindOf(s), rpe: s.rpe } : pend.rows[pend.k];
+  let kind = cur.kind || 'n', rpe = cur.rpe || 0;
   const { el, close } = openSheet(`
-    <div class="sheet-title">Seti düzenle</div>
-    <div class="in-row">
-      <div class="in-box"><label>${type === 'time' ? 'Ek ağırlık · kg' : 'Kg'}</label><input id="e-w" inputmode="decimal" value="${fmtN(s.w, 2)}"></div>
-      <div class="in-box"><label>${type === 'time' ? 'Süre · sn' : 'Tekrar'}</label><input id="e-r" inputmode="numeric" value="${s.r}"></div>
-    </div>
-    <div class="warm-toggle" style="margin-top:14px"><span>Isınma seti <span class="faint small">(rekor ve önerilere sayılmaz)</span></span>${switchHTML('e-warm', warm)}</div>
-    <div class="sheet-actions"><button class="btn danger" id="e-del">Sil</button><button class="btn" id="e-save">Kaydet</button></div>`);
-  $('#e-warm', el).addEventListener('click', e => { warm = !warm; e.currentTarget.classList.toggle('on', warm); });
-  $('#e-save', el).addEventListener('click', () => {
-    const r = Math.round(num($('#e-r', el).value));
-    if (!r) return toast('Tekrar gir', 'info');
-    s.w = Math.max(0, num($('#e-w', el).value)); s.r = r;
-    if (warm) s.warm = true; else delete s.warm;
-    save(); close(); toast('Set güncellendi'); after();
+    <div class="sheet-title">Set ayrıntısı</div>
+    <div class="card-label" style="margin:0 4px 8px">Tür</div>
+    <div class="opt-grid">${SET_KINDS.map(([k, name, m]) => `<button class="opt ${k === kind ? 'on' : ''}" data-kind="${k}">${m ? `<b class="sr-n ${k}" style="display:inline-grid;margin-right:8px">${m}</b>` : ''}${name}</button>`).join('')}</div>
+    <div class="faint small" style="margin:8px 4px 0">Isınma setleri rekorlara ve önerilere sayılmaz. Drop set: ağırlığı düşürüp dinlenmeden devam.</div>
+    <div class="card-label" style="margin:18px 4px 8px">Zorluk (RPE)</div>
+    <div class="chip-wrap">${[0, 6, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(v => `<button class="chip ${v === rpe ? 'on' : ''}" data-rpe="${v}">${v ? fmtN(v, 1) : 'Yok'}</button>`).join('')}</div>
+    <div class="faint small" id="rpe-note" style="margin:8px 4px 0;min-height:18px"></div>
+    <div class="sheet-actions"><button class="btn danger" id="sk-del">${s ? 'Seti sil' : 'Satırı kaldır'}</button><button class="btn" id="sk-ok">Tamam</button></div>`);
+  const note = () => { $('#rpe-note', el).textContent = rpe ? (rpe >= 10 ? 'Tükenişe kadar: bir tekrar daha yapamazdın.' : `Yaklaşık ${fmtN(10 - rpe, 1)} tekrar daha yapabilirdin.`) : 'RPE 8 = yaklaşık 2 tekrar daha yapabilirdin.'; };
+  note();
+  $$('[data-kind]', el).forEach(b => b.addEventListener('click', () => { kind = b.dataset.kind; $$('[data-kind]', el).forEach(x => x.classList.toggle('on', x === b)); }));
+  $$('[data-rpe]', el).forEach(b => b.addEventListener('click', () => { rpe = +b.dataset.rpe; $$('[data-rpe]', el).forEach(x => x.classList.toggle('on', x === b)); note(); }));
+  $('#sk-ok', el).addEventListener('click', () => {
+    if (s) {
+      delete s.warm; delete s.kind; delete s.rpe;
+      if (kind === 'warm') s.warm = true; else if (kind !== 'n') s.kind = kind;
+      if (rpe) s.rpe = rpe;
+      save();
+    } else Object.assign(pend.rows[pend.k], { kind, rpe: rpe || undefined, touched: true });
+    close(); after();
   });
-  $('#e-del', el).addEventListener('click', () => {
-    db.sets = db.sets.filter(x => x.id !== s.id);
-    save(); close(); toast('Set silindi', 'x'); after();
+  $('#sk-del', el).addEventListener('click', () => {
+    if (s) {
+      const backup = { ...s };
+      db.sets = db.sets.filter(x => x.id !== s.id); save(); close(); after();
+      toast('Set silindi', 'x', { label: 'Geri al', fn: () => { db.sets.push(backup); save(); route(); } });
+    } else { pend.rows.splice(pend.k, 1); pend.rows.cut = (pend.rows.cut || 0) + 1; close(); after(); }
   });
 }
 
@@ -870,7 +944,7 @@ function renderPick() {
   return () => { picking = null; };
 }
 // Bölgelerin kapak fotoğrafı: [hareket, görsel sırası]
-const REGION_COVER = { gogus: ['bench', 1], sirt: ['pullup', 0], bacak: ['front-squat', 1], omuz: ['db-shoulder-press', 1], kol: ['biceps-curl', 1], karin: ['hanging-leg-raise', 0] };
+const REGION_COVER = { gogus: ['bench', 1], sirt: ['pullup', 0], bacak: ['front-squat', 1], omuz: ['db-shoulder-press', 1], kol: ['biceps-curl', 1], karin: ['hanging-leg-raise', 0], tum: ['power-clean', 0] };
 const regionGoal = id => (id === 'karin' ? [6, 15] : [10, 20]);
 const subName = (region, sub) => SUBS[region]?.find(x => x[0] === sub)?.[1] || '';
 // Son 7 günde bölge başına çalışma seti
@@ -2836,7 +2910,7 @@ function renderEx(id) {
   view.innerHTML = `
     <div id="media">${anim || gymFig(ex) ? '' : `<div class="card empty" style="margin-top:6px"><div class="ic">${icon('dumbbell')}</div>Bu hareket için görsel seçilmedi.</div>`}</div>
     <div class="ex-head">
-      <h1>${esc(ex.name)}</h1>${ex.alt ? `<div class="muted" style="margin-top:2px">${esc(ex.alt)}</div>` : ''}
+      <h1>${esc(ex.name)}</h1>${ex.alt && ex.alt !== ex.name ? `<div class="muted" style="margin-top:2px">${esc(ex.alt)}</div>` : ''}
       <div class="ex-tags" style="margin-top:10px">
         ${anim?.primary?.includes(regionName) ? '' : `<span class="pill">${esc(regionName)}</span>`}
         ${anim?.primary?.length ? `<span class="pill accent">${icon('target')}${esc(anim.primary.join(', '))}</span>` : ''}
@@ -2996,7 +3070,7 @@ function renderHist() {
   // Kas dengesi: son 7 gündeki çalışma setleri, bölge başına
   const since = dayKey(new Date(Date.now() - 6 * 864e5));
   const recent = working(db.sets.filter(s => s.date >= since));
-  const perRegion = REGIONS.map(r => ({ r, n: recent.filter(s => getEx(s.exId)?.region === r.id).length }));
+  const perRegion = REGIONS.filter(r => r.id !== 'tum').map(r => ({ r, n: recent.filter(s => getEx(s.exId)?.region === r.id).length }));
   const low = perRegion.filter(x => x.n < (x.r.id === 'karin' ? 4 : 8)).map(x => x.r.name);
   const balance = recent.length ? `<div class="sec"><h2>Kas dengesi</h2><span class="faint small">son 7 gün</span></div>
     <div class="card">${perRegion.map(({ r, n }) => {

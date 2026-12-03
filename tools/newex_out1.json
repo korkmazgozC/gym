@@ -1,0 +1,1689 @@
+[
+ {
+  "id": "smith-incline-bench",
+  "steps": [
+   "Eğimli sehpayı (30–45°) Smith makinesinin altına yerleştir; bar üst göğsünün hizasına gelsin.",
+   "Barı omuz genişliğinden biraz geniş kavra, bileğini çevirip kilidi aç.",
+   "Barı kontrollü şekilde üst göğsüne indir.",
+   "Dirsekleri kilitlemeden barı yukarı it."
+  ],
+  "tips": [
+   "Kürek kemiklerini sehpaya bastır, omuzlarını öne yuvarlama.",
+   "Set bitince barı çevirip kancaya oturt."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Omuz",
+   "Triceps"
+  ],
+  "met": 5.5,
+  "aka": [
+   "smith incline",
+   "smith egimli gogus presi",
+   "üst göğüs smith",
+   "incline bench smith"
+  ],
+  "fedb": "Smith_Machine_Incline_Bench_Press"
+ },
+ {
+  "id": "incline-machine-press",
+  "steps": [
+   "Koltuğu, tutacaklar üst göğsünün hizasına gelecek şekilde ayarla.",
+   "Sırtını pede yasla, kürek kemiklerini geriye sıkıştır ve tutacakları kavra.",
+   "Tutacakları yukarı-ileri doğru it, dirsekleri kilitleme.",
+   "Ağırlığı kontrollü şekilde başlangıca geri getir."
+  ],
+  "tips": [
+   "Omuzlarını pedden ayırma.",
+   "Ağırlık plakalarını set bitene kadar birbirine değdirme."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Omuz",
+   "Triceps"
+  ],
+  "met": 5,
+  "aka": [
+   "incline machine press",
+   "makinede egimli gogus presi",
+   "üst göğüs makine",
+   "hammer incline press"
+  ],
+  "fedb": "Leverage_Incline_Chest_Press"
+ },
+ {
+  "id": "smith-bench",
+  "steps": [
+   "Düz sehpayı Smith makinesinin altına yerleştir; bar göğsünün orta hizasına gelsin.",
+   "Barı omuz genişliğinden biraz geniş kavra, bileğini çevirip kilidi aç.",
+   "Barı kontrollü şekilde göğsünün ortasına indir.",
+   "Ayaklarını yere basıp barı yukarı it."
+  ],
+  "tips": [
+   "Kalçanı sehpadan kaldırma.",
+   "Güvenlik durdurucularını göğüs hizasının biraz altına ayarla."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Omuz",
+   "Triceps"
+  ],
+  "met": 5.5,
+  "aka": [
+   "smith bench",
+   "smith gogus presi",
+   "smith bench press",
+   "smith makinede bench"
+  ],
+  "fedb": "Smith_Machine_Bench_Press"
+ },
+ {
+  "id": "seated-cable-fly",
+  "steps": [
+   "Sehpayı iki makaranın ortasına koy, makaraları omuz hizasına ayarla.",
+   "Sırtını sehpaya yasla, tutacakları kavra ve kollarını dirsekler hafif bükük şekilde yana aç.",
+   "Kollarını geniş bir yay çizerek göğsünün önünde birleştir.",
+   "Göğsünde gerilme hissedene kadar kontrollü şekilde geri aç."
+  ],
+  "tips": [
+   "Dirsek açını hareket boyunca sabit tut.",
+   "Omuzlarını öne yuvarlama, göğsünü dik tut."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Omuz"
+  ],
+  "met": 4,
+  "aka": [
+   "seated cable fly",
+   "oturarak kablo fly",
+   "kablo gogus acma",
+   "oturarak cable fly"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "knee-pushup",
+  "steps": [
+   "Dizlerinin üzerine çök, ellerini omuz genişliğinden biraz geniş yere koy.",
+   "Dizden başa kadar vücudunu düz bir çizgide tut, karnını sık.",
+   "Dirseklerini bükerek göğsünü yere yaklaştır.",
+   "Yeri iterek kollarını uzat."
+  ],
+  "tips": [
+   "Kalçanı havaya dikme ya da belini çökertme.",
+   "Dizlerinin altına mat koy."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Triceps",
+   "Omuz",
+   "Karın"
+  ],
+  "met": 3.8,
+  "aka": [
+   "diz ustu sinav",
+   "dizde şınav",
+   "knee push up",
+   "kolay şınav",
+   "kolay sinav"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "cable-chest-press",
+  "steps": [
+   "Makaraları göğüs hizasına ayarla, sırtını makineye dön ve tutacakları kavra.",
+   "Bir adım öne çık, bir ayağını öne al; ellerin göğsünün yanında, dirseklerin bükülü olsun.",
+   "Tutacakları öne doğru itip göğsünün önünde birbirine yaklaştır.",
+   "Kontrollü şekilde başlangıca dön."
+  ],
+  "tips": [
+   "Gövdeni sabit tut, belinden öne eğilme.",
+   "Kürek kemiklerini geride tut."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Omuz",
+   "Triceps"
+  ],
+  "met": 5,
+  "aka": [
+   "cable chest press",
+   "kabloda gogus presi",
+   "kablo press",
+   "ayakta kablo pres"
+  ],
+  "fedb": "Standing_Cable_Chest_Press"
+ },
+ {
+  "id": "weighted-pushup",
+  "steps": [
+   "Şınav pozisyonu al; ağırlık plakasını sırtının üst kısmına koydur ya da ağırlık yeleği giy.",
+   "Vücudunu baştan topuğa düz tut, karnını ve kalçanı sık.",
+   "Dirseklerini gövdene ~45° açıyla bükerek göğsünü yere yaklaştır.",
+   "Yeri güçlü şekilde iterek kollarını uzat."
+  ],
+  "tips": [
+   "Plakayı bele değil kürek kemiklerinin üzerine yerleştir.",
+   "Belin çökmeye başlarsa ağırlığı azalt."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Triceps",
+   "Omuz",
+   "Karın"
+  ],
+  "met": 6,
+  "aka": [
+   "agirlikli sinav",
+   "weighted push up",
+   "plakalı şınav",
+   "yelekli şınav"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "deficit-pushup",
+  "steps": [
+   "Ellerini iki plakanın, şınav barının ya da dambılın üzerine koyup şınav pozisyonu al.",
+   "Vücudunu düz tut, karnını sık.",
+   "Göğsünü ellerinin seviyesinin altına inecek kadar kontrollü indir.",
+   "Yeri iterek kollarını uzat."
+  ],
+  "tips": [
+   "Omzunda ağrı hissedersen derinliği azalt.",
+   "Dirseklerini yana tam açma."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Triceps",
+   "Omuz",
+   "Karın"
+  ],
+  "met": 5.5,
+  "aka": [
+   "derin sinav",
+   "deficit push up",
+   "yukseltili sinav",
+   "şınav barı",
+   "derin şınav"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "trx-chest-press",
+  "steps": [
+   "TRX'e sırtını dön, tutacakları kavra ve kollarını göğüs hizasında öne uzat.",
+   "Ayaklarını geriye alıp vücudunu düz bir çizgide öne doğru eğ.",
+   "Dirseklerini bükerek göğsünü ellerinin hizasına indir.",
+   "Tutacakları iterek kollarını uzat."
+  ],
+  "tips": [
+   "Ayaklarını ne kadar geriye alırsan hareket o kadar zorlaşır.",
+   "Belini çökertme, karnını sıkı tut."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Omuz",
+   "Triceps",
+   "Karın"
+  ],
+  "met": 5.5,
+  "aka": [
+   "trx gogus presi",
+   "trx şınav",
+   "trx push up",
+   "askıda şınav",
+   "trx press"
+  ],
+  "fedb": "Suspended_Push-Up"
+ },
+ {
+  "id": "band-chest-fly",
+  "steps": [
+   "Bandı göğüs hizasında sağlam bir yere bağla, sırtını bağlantı noktasına dön.",
+   "Uçları kavra, bir adım öne çık ve kollarını dirsekler hafif bükük şekilde yana aç.",
+   "Kollarını geniş bir yay çizerek göğsünün önünde birleştir.",
+   "Kontrollü şekilde geri aç."
+  ],
+  "tips": [
+   "Bandın sağlam sabitlendiğinden emin ol.",
+   "Dirsek açını sabit tut."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Omuz"
+  ],
+  "met": 3.5,
+  "aka": [
+   "bantla gogus acma",
+   "band fly",
+   "direnç bandı fly",
+   "lastikle göğüs açma",
+   "lastik fly"
+  ],
+  "fedb": "Cross_Over_-_With_Bands"
+ },
+ {
+  "id": "pushup-plus",
+  "steps": [
+   "Kolların düz, vücudun baştan topuğa tek çizgi olacak şekilde şınav pozisyonu al.",
+   "Dirseklerini bükmeden kürek kemiklerini birbirine yaklaştırıp göğsünü biraz indir.",
+   "Yeri iterek kürek kemiklerini birbirinden uzaklaştır, üst sırtını tavana doğru yuvarla.",
+   "Tepede bir an bekle ve tekrarla."
+  ],
+  "tips": [
+   "Hareket yalnızca kürek kemiklerinden gelsin, dirsekler düz kalsın.",
+   "Boynunu omuzlarının arasına gömme."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Omuz",
+   "Karın"
+  ],
+  "met": 3.5,
+  "aka": [
+   "sinav plus",
+   "push up plus",
+   "serratus şınavı",
+   "skapula şınavı",
+   "kurek kemigi sinavi"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "assisted-dip",
+  "steps": [
+   "Destek ağırlığını seç, tutacakları kavra ve dizlerini pedin üzerine koy.",
+   "Kollarını uzat, gövdeni hafifçe öne eğ.",
+   "Dirseklerini bükerek üst kolların yere paralel olana kadar alçal.",
+   "Tutacakları iterek kollarını uzat."
+  ],
+  "tips": [
+   "Seçtiğin ağırlık arttıkça hareket kolaylaşır.",
+   "Omuzlarını kulaklarına doğru çekme."
+  ],
+  "primary": [
+   "Göğüs",
+   "Triceps"
+  ],
+  "secondary": [
+   "Omuz"
+  ],
+  "met": 5,
+  "aka": [
+   "destekli dips",
+   "assisted dip",
+   "makinede dips",
+   "dips makinesi",
+   "yardımlı dips"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "high-low-cable-fly",
+  "steps": [
+   "Makaraları en üst konuma ayarla, tutacakları kavra ve bir adım öne çık.",
+   "Gövdeni hafifçe öne eğ, dirseklerini hafif bükük tut.",
+   "Kollarını yukarıdan aşağıya yay çizerek kalça hizasında birleştir.",
+   "Göğsünde gerilme hissedene kadar kontrollü şekilde geri aç."
+  ],
+  "tips": [
+   "Alt göğsünü sık, hareketi omuzlarınla yapma.",
+   "Dirsek açını sabit tut."
+  ],
+  "primary": [
+   "Göğüs"
+  ],
+  "secondary": [
+   "Omuz"
+  ],
+  "met": 4,
+  "aka": [
+   "cable crossover",
+   "ust makara gogus caprazi",
+   "high to low fly",
+   "alt göğüs kablo",
+   "kablo çapraz"
+  ],
+  "fedb": "Cable_Crossover"
+ },
+ {
+  "id": "weighted-dip",
+  "steps": [
+   "Ağırlık kemerine plaka tak ya da ayaklarının arasına dambıl sıkıştır, paralel barlara çık.",
+   "Kollarını uzat, gövdeni hafifçe öne eğ.",
+   "Dirseklerini bükerek omuzların dirsek hizasına gelene kadar kontrollü alçal.",
+   "Barları iterek kollarını uzat."
+  ],
+  "tips": [
+   "Önce kendi vücut ağırlığınla temiz tekrar yapabildiğinden emin ol.",
+   "Omzunda ağrı olursa derinliği azalt."
+  ],
+  "primary": [
+   "Göğüs",
+   "Triceps"
+  ],
+  "secondary": [
+   "Omuz"
+  ],
+  "met": 7,
+  "aka": [
+   "agirlikli dips",
+   "weighted dip",
+   "kemerli dips",
+   "paralel bar ağırlıklı"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "neutral-pullup",
+  "steps": [
+   "Paralel tutacakları avuç içlerin birbirine bakacak şekilde kavra ve asıl.",
+   "Kürek kemiklerini aşağı çek, göğsünü yukarı kaldır.",
+   "Dirseklerini gövdene doğru çekerek çenen tutacakların üstüne gelene kadar yüksel.",
+   "Kollarını tamamen uzatana kadar kontrollü in."
+  ],
+  "tips": [
+   "Sallanma ve bacaklarından hız alma.",
+   "Bilek ve dirsek için en rahat barfiks tutuşudur."
+  ],
+  "primary": [
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Orta sırt",
+   "Ön kol"
+  ],
+  "met": 7,
+  "aka": [
+   "paralel tutus barfiks",
+   "neutral grip pull up",
+   "nötr tutuş barfiks",
+   "hammer barfiks",
+   "çekiç tutuş barfiks"
+  ],
+  "fedb": "V-Bar_Pullup"
+ },
+ {
+  "id": "one-arm-pulldown",
+  "steps": [
+   "Üst makaraya tek tutacak tak, dizlerini pedin altına sabitle.",
+   "Tutacağı tek elle kavra, kolunu tamamen yukarı uzat.",
+   "Dirseğini aşağı ve gövdenin yanına doğru çek.",
+   "Kolunu kontrollü şekilde tekrar yukarı uzat."
+  ],
+  "tips": [
+   "Gövdeni yana büküp ağırlığı kaçırma.",
+   "Tepede kanadının esnemesine izin ver."
+  ],
+  "primary": [
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Orta sırt"
+  ],
+  "met": 4.5,
+  "aka": [
+   "tek kol lat cekis",
+   "single arm pulldown",
+   "tek kol pulldown",
+   "tek kol kanat çekiş"
+  ],
+  "fedb": "One_Arm_Lat_Pulldown"
+ },
+ {
+  "id": "underhand-pulldown",
+  "steps": [
+   "Dizlerini pedin altına sabitle, barı omuz genişliğinde avuç içlerin sana bakacak şekilde tut.",
+   "Göğsünü dik tut, hafifçe geriye yaslan.",
+   "Dirseklerini gövdenin yanına doğru çekerek barı üst göğsüne indir.",
+   "Kollarını kontrollü şekilde tamamen uzat."
+  ],
+  "tips": [
+   "Gövdeni sallayarak ağırlığı çekme.",
+   "Dirsekler gövdeye yakın insin."
+  ],
+  "primary": [
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Orta sırt"
+  ],
+  "met": 5,
+  "aka": [
+   "ters tutus lat cekis",
+   "underhand pulldown",
+   "supine pulldown",
+   "ters pulldown",
+   "chin up pulldown"
+  ],
+  "fedb": "Underhand_Cable_Pulldowns"
+ },
+ {
+  "id": "machine-pulldown",
+  "steps": [
+   "Koltuğu ayarla, dizlerini pedin altına sabitle ve üstteki tutacakları kavra.",
+   "Göğsünü dik tut, kürek kemiklerini aşağı çek.",
+   "Dirseklerini aşağı ve gövdenin yanına doğru çekerek tutacakları omuz hizasına indir.",
+   "Kollarını kontrollü şekilde tamamen uzat."
+  ],
+  "tips": [
+   "Kalçanı koltuktan kaldırma.",
+   "İstersen kolları tek tek çalıştırabilirsin."
+  ],
+  "primary": [
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Orta sırt"
+  ],
+  "met": 5,
+  "aka": [
+   "makinede lat cekis",
+   "machine pulldown",
+   "hammer pulldown",
+   "plakalı lat çekiş",
+   "iso lateral pulldown"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "wide-neutral-pulldown",
+  "steps": [
+   "Üst makaraya geniş paralel tutuşlu barı tak, dizlerini pedin altına sabitle.",
+   "Tutacakları avuç içlerin birbirine bakacak şekilde kavra.",
+   "Dirseklerini aşağı ve yana çekerek barı üst göğsüne indir; kürek kemiklerini sık.",
+   "Kollarını kontrollü şekilde tamamen uzat."
+  ],
+  "tips": [
+   "Barı göğsüne çek, gövdeni aşırı geriye yatırma."
+  ],
+  "primary": [
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Orta sırt"
+  ],
+  "met": 5,
+  "aka": [
+   "genis paralel tutus lat cekis",
+   "neutral grip pulldown",
+   "nötr tutuş pulldown",
+   "mag grip pulldown"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "band-pullup",
+  "steps": [
+   "Direnç bandını barfiks barına düğümle, bir dizini ya da ayağını bandın içine yerleştir.",
+   "Barı omuz genişliğinden biraz geniş, üstten kavra ve asıl.",
+   "Dirseklerini aşağı çekerek çenen barın üstüne gelene kadar yüksel.",
+   "Kollarını tamamen uzatana kadar kontrollü in."
+  ],
+  "tips": [
+   "Güçlendikçe daha ince banda geç.",
+   "Banda girip çıkarken dikkat et, bant geri fırlayabilir."
+  ],
+  "primary": [
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Orta sırt"
+  ],
+  "met": 5.5,
+  "aka": [
+   "bant destekli barfiks",
+   "band assisted pull up",
+   "lastikli barfiks",
+   "bantlı barfiks",
+   "yardımlı barfiks"
+  ],
+  "fedb": "Band_Assisted_Pull-Up"
+ },
+ {
+  "id": "weighted-pullup",
+  "steps": [
+   "Ağırlık kemerine plaka tak ya da ayaklarının arasına dambıl sıkıştır.",
+   "Barı omuz genişliğinden biraz geniş, üstten kavra ve asıl.",
+   "Kürek kemiklerini aşağı çek, çenen barın üstüne gelene kadar yüksel.",
+   "Kollarını tamamen uzatana kadar kontrollü in."
+  ],
+  "tips": [
+   "Sallanmadan, tam hareket açıklığıyla çalış.",
+   "Ağırlığı küçük adımlarla artır."
+  ],
+  "primary": [
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Orta sırt",
+   "Ön kol"
+  ],
+  "met": 8,
+  "aka": [
+   "agirlikli barfiks",
+   "weighted pull up",
+   "kemerli barfiks",
+   "ağırlıklı pull up"
+  ],
+  "fedb": "Weighted_Pull_Ups"
+ },
+ {
+  "id": "machine-pullover",
+  "steps": [
+   "Koltuğu, omuzların makinenin dönme ekseniyle aynı hizaya gelecek şekilde ayarla ve kemeri bağla.",
+   "Dirseklerini pedlere yerleştir, barı kavra.",
+   "Dirseklerinle bastırarak barı yay çizip karnına kadar indir.",
+   "Kolların başının üstüne gelene kadar kontrollü geri bırak."
+  ],
+  "tips": [
+   "Ellerinle değil dirseklerinle it.",
+   "Belini koltuktan ayırma."
+  ],
+  "primary": [
+   "Latissimus"
+  ],
+  "secondary": [
+   "Göğüs",
+   "Triceps"
+  ],
+  "met": 4.5,
+  "aka": [
+   "makinede pullover",
+   "machine pullover",
+   "pullover makinesi",
+   "nautilus pullover"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "chest-supported-row",
+  "steps": [
+   "Eğimli sehpaya (30–45°) yüzüstü uzan, göğsünü pede daya.",
+   "Dambılları avuç içlerin birbirine bakacak şekilde tut, kollarını aşağı sarkıt.",
+   "Dirseklerini geriye çekerek dambılları kalçana doğru kaldır; kürek kemiklerini sık.",
+   "Kollarını kontrollü şekilde tamamen uzat."
+  ],
+  "tips": [
+   "Göğsünü sehpadan kaldırma.",
+   "Bele yük bindirmediği için bel hassasiyetinde iyi bir seçenektir."
+  ],
+  "primary": [
+   "Orta sırt",
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Omuz"
+  ],
+  "met": 5,
+  "aka": [
+   "gogus destekli dambil kurek",
+   "chest supported row",
+   "incline dumbbell row",
+   "eğimli sehpada kürek",
+   "dumbbell row"
+  ],
+  "fedb": "Dumbbell_Incline_Row"
+ },
+ {
+  "id": "machine-row",
+  "steps": [
+   "Koltuğu, tutacaklar göğüs hizasına gelecek şekilde ayarla ve göğsünü pede daya.",
+   "Tutacakları kavra, kollarını tamamen uzat.",
+   "Dirseklerini geriye çekerek tutacakları gövdene yaklaştır; kürek kemiklerini sık.",
+   "Kollarını kontrollü şekilde uzat."
+  ],
+  "tips": [
+   "Göğsünü pedden ayırıp geriye yaslanma.",
+   "Omuzlarını kulaklarına çekme."
+  ],
+  "primary": [
+   "Orta sırt",
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Omuz"
+  ],
+  "met": 5,
+  "aka": [
+   "makinede kurek",
+   "machine row",
+   "seated row makine",
+   "hammer row",
+   "oturarak kürek makine"
+  ],
+  "fedb": "Leverage_Iso_Row"
+ },
+ {
+  "id": "high-row",
+  "steps": [
+   "Koltuğu ayarla, dizlerini pedin altına sabitle ve yukarıdaki tutacakları kavra.",
+   "Göğsünü pede daya, kollarını tamamen yukarı uzat.",
+   "Dirseklerini aşağı ve geriye çekerek tutacakları üst göğsünün yanına getir.",
+   "Kollarını kontrollü şekilde tekrar yukarı uzat."
+  ],
+  "tips": [
+   "Gövdeni geriye savurma.",
+   "Kolları tek tek de çalıştırabilirsin."
+  ],
+  "primary": [
+   "Latissimus",
+   "Orta sırt"
+  ],
+  "secondary": [
+   "Biceps",
+   "Omuz"
+  ],
+  "met": 5,
+  "aka": [
+   "makinede yuksek kurek",
+   "high row",
+   "hammer high row",
+   "iso lateral high row",
+   "yüksek row"
+  ],
+  "fedb": "Leverage_High_Row"
+ },
+ {
+  "id": "chest-supported-tbar",
+  "steps": [
+   "Basamağa çık, göğsünü pede daya ve tutacakları kavra.",
+   "Barı askıdan kaldır, kollarını tamamen uzat.",
+   "Dirseklerini geriye çekerek barı göğsüne doğru kaldır; kürek kemiklerini sık.",
+   "Barı kontrollü şekilde indir."
+  ],
+  "tips": [
+   "Göğsünü pedden kaldırma.",
+   "Boynunu geriye kırma, bakışın yere dönük olsun."
+  ],
+  "primary": [
+   "Orta sırt",
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Omuz",
+   "Trapez"
+  ],
+  "met": 5.5,
+  "aka": [
+   "gogus destekli t-bar kurek",
+   "chest supported t-bar",
+   "t bar row makine",
+   "lying t-bar row",
+   "t-bar"
+  ],
+  "fedb": "Lying_T-Bar_Row"
+ },
+ {
+  "id": "wide-cable-row",
+  "steps": [
+   "Alt makaraya geniş barı tak, ayaklarını platforma yerleştir ve dizlerini hafif bük.",
+   "Barı omuz genişliğinden geniş, üstten kavra; sırtını dik tut.",
+   "Dirseklerini yana açarak barı alt göğsüne çek; kürek kemiklerini sık.",
+   "Kollarını kontrollü şekilde tamamen uzat."
+  ],
+  "tips": [
+   "Gövdeni ileri geri sallama.",
+   "Omuzlarını kulaklarına çekme."
+  ],
+  "primary": [
+   "Orta sırt"
+  ],
+  "secondary": [
+   "Latissimus",
+   "Omuz",
+   "Biceps"
+  ],
+  "met": 5,
+  "aka": [
+   "genis tutus kablo kurek",
+   "wide grip cable row",
+   "geniş seated row",
+   "geniş bar kürek"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "pendlay-row",
+  "steps": [
+   "Halter yerdeyken ayaklarını kalça genişliğinde aç, kalçadan eğil; gövden yere paralel olsun.",
+   "Barı omuz genişliğinden biraz geniş, üstten kavra.",
+   "Barı patlayıcı şekilde yerden alt göğsüne çek, gövdeni sabit tut.",
+   "Barı yere geri bırak ve her tekrara durarak yerden başla."
+  ],
+  "tips": [
+   "Gövdeni kaldırarak ağırlığı çalma.",
+   "Belini düz, karnını sıkı tut."
+  ],
+  "primary": [
+   "Orta sırt",
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Bel",
+   "Arka bacak"
+  ],
+  "met": 6.5,
+  "aka": [
+   "pendlay kurek",
+   "pendlay row",
+   "yerden halter kürek",
+   "dead stop row",
+   "barbell row"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "seal-row",
+  "steps": [
+   "Yüksek düz sehpaya yüzüstü uzan; halter sehpanın altında, kolların aşağı sarkık olsun.",
+   "Barı omuz genişliğinden biraz geniş, üstten kavra.",
+   "Dirseklerini geriye çekerek barı sehpanın altına değene kadar kaldır.",
+   "Kollarını kontrollü şekilde tamamen uzat."
+  ],
+  "tips": [
+   "Göğsünü ve çeneni sehpadan kaldırma.",
+   "Bacaklarınla hız alma."
+  ],
+  "primary": [
+   "Orta sırt",
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Omuz",
+   "Trapez"
+  ],
+  "met": 5.5,
+  "aka": [
+   "seal row",
+   "sehpada yuzustu halter kurek",
+   "yüzüstü kürek",
+   "seal kürek",
+   "prone row"
+  ],
+  "fedb": "Lying_Cambered_Barbell_Row"
+ },
+ {
+  "id": "meadows-row",
+  "steps": [
+   "Halterin bir ucunu landmine aparatına ya da köşeye sabitle, diğer ucuna plaka tak.",
+   "Bara dik açıyla dur, bara yakın ayağını geriye al ve kalçadan eğil; boştaki dirseğini öndeki dizine daya.",
+   "Barın kalın ucunu üstten kavra, dirseğini yana açarak barı kalçana doğru çek.",
+   "Kolunu kontrollü şekilde uzat, kanadının esnemesine izin ver."
+  ],
+  "tips": [
+   "Küçük çaplı plaka kullanırsan hareket açıklığın artar.",
+   "Barın ucu kalın olduğu için kayış (strap) kullanabilirsin."
+  ],
+  "primary": [
+   "Latissimus",
+   "Orta sırt"
+  ],
+  "secondary": [
+   "Biceps",
+   "Omuz",
+   "Ön kol"
+  ],
+  "met": 5.5,
+  "aka": [
+   "meadows kurek",
+   "meadows row",
+   "landmine tek kol kürek",
+   "landmine row"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "smith-row",
+  "steps": [
+   "Barı diz hizasının biraz altına ayarla, ayaklarını omuz genişliğinde aç.",
+   "Kalçadan eğil, sırtını düz tut ve barı omuz genişliğinden biraz geniş, üstten kavra.",
+   "Kilidi aç, dirseklerini geriye çekerek barı karnına doğru çek.",
+   "Barı kontrollü şekilde kollar uzayana kadar indir."
+  ],
+  "tips": [
+   "Belini yuvarlama.",
+   "Gövde açını hareket boyunca sabit tut."
+  ],
+  "primary": [
+   "Orta sırt",
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Bel",
+   "Omuz"
+  ],
+  "met": 5.5,
+  "aka": [
+   "smith kurek",
+   "smith row",
+   "smith makinede egilerek kurek",
+   "smith bent over row"
+  ],
+  "fedb": "Smith_Machine_Bent_Over_Row"
+ },
+ {
+  "id": "trx-row",
+  "steps": [
+   "TRX'e yüzünü dön, tutacakları kavra ve kolların uzayana kadar geriye yaslan.",
+   "Vücudunu baştan topuğa düz tut, topukların yerde olsun.",
+   "Dirseklerini geriye çekerek göğsünü tutacaklara yaklaştır; kürek kemiklerini sık.",
+   "Kollarını kontrollü şekilde uzat."
+  ],
+  "tips": [
+   "Ayaklarını ne kadar öne alırsan hareket o kadar zorlaşır.",
+   "Kalçanı düşürme."
+  ],
+  "primary": [
+   "Orta sırt",
+   "Latissimus"
+  ],
+  "secondary": [
+   "Biceps",
+   "Omuz",
+   "Karın"
+  ],
+  "met": 5,
+  "aka": [
+   "trx kurek",
+   "trx row",
+   "askıda kürek",
+   "trx çekiş",
+   "suspension row"
+  ],
+  "fedb": "Suspended_Row"
+ },
+ {
+  "id": "smith-shrug",
+  "steps": [
+   "Barı uyluk ortası hizasına ayarla, omuz genişliğinde üstten kavra ve kilidi aç.",
+   "Kolların düz, sırtın dik dur.",
+   "Omuzlarını kulaklarına doğru dümdüz yukarı çek.",
+   "Tepede bir an sık, kontrollü şekilde indir."
+  ],
+  "tips": [
+   "Omuzlarını döndürme, yalnızca yukarı-aşağı hareket et.",
+   "Dirseklerini bükerek ağırlığı çekme."
+  ],
+  "primary": [
+   "Trapez"
+  ],
+  "secondary": [
+   "Ön kol"
+  ],
+  "met": 4,
+  "aka": [
+   "smith omuz silkme",
+   "smith shrug",
+   "smith trapez",
+   "shrug"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "scapular-pullup",
+  "steps": [
+   "Barfiks barını omuz genişliğinden biraz geniş, üstten kavra ve kolların düz asıl.",
+   "Dirseklerini bükmeden kürek kemiklerini aşağı ve geriye çek; göğsün biraz yükselsin.",
+   "Tepede bir an bekle.",
+   "Omuzlarını kontrollü şekilde gevşetip tam asılmaya dön."
+  ],
+  "tips": [
+   "Hareket kısa ve kontrollü olsun, kollar hep düz kalsın.",
+   "Barfikse başlamadan önce iyi bir ısınma ve hazırlık hareketidir."
+  ],
+  "primary": [
+   "Trapez",
+   "Latissimus"
+  ],
+  "secondary": [
+   "Orta sırt",
+   "Ön kol"
+  ],
+  "met": 3.5,
+  "aka": [
+   "kurek kemigi barfiksi",
+   "scapular pull up",
+   "skapula barfiks",
+   "scap pull up",
+   "omuz çekişi"
+  ],
+  "fedb": "Scapular_Pull-Up"
+ },
+ {
+  "id": "neck-curl",
+  "steps": [
+   "Düz sehpaya sırtüstü uzan; başın ve boynun sehpanın ucundan dışarıda kalsın.",
+   "Havluya sardığın hafif bir plakayı alnına koy ve iki elinle sabitle.",
+   "Başını kontrollü şekilde geriye doğru indir.",
+   "Çeneni göğsüne doğru çekerek başını kaldır."
+  ],
+  "tips": [
+   "Çok hafif ağırlıkla başla, ani hareket yapma.",
+   "Boynunda ağrı ya da uyuşma olursa bırak."
+  ],
+  "primary": [
+   "Boyun"
+  ],
+  "secondary": [],
+  "met": 3,
+  "aka": [
+   "boyun bukme",
+   "neck curl",
+   "boyun fleksiyonu",
+   "yatarak boyun bukme",
+   "boyun curl"
+  ],
+  "fedb": "Lying_Face_Up_Plate_Neck_Resistance"
+ },
+ {
+  "id": "neck-extension",
+  "steps": [
+   "Düz sehpaya yüzüstü uzan; başın ve boynun sehpanın ucundan dışarıda kalsın.",
+   "Havluya sardığın hafif bir plakayı başının arkasına koy ve iki elinle sabitle.",
+   "Çeneni göğsüne doğru kontrollü şekilde indir.",
+   "Başını yukarı kaldırıp boynunu omurganla aynı hizaya getir."
+  ],
+  "tips": [
+   "Çok hafif ağırlıkla başla, ani hareket yapma.",
+   "Başını aşırı geriye atma."
+  ],
+  "primary": [
+   "Boyun"
+  ],
+  "secondary": [
+   "Trapez"
+  ],
+  "met": 3,
+  "aka": [
+   "boyun ekstansiyonu",
+   "neck extension",
+   "yatarak boyun ekstansiyonu",
+   "ense çalışması",
+   "boyun germe ağırlıklı"
+  ],
+  "fedb": "Lying_Face_Down_Plate_Neck_Resistance"
+ },
+ {
+  "id": "superman",
+  "steps": [
+   "Mata yüzüstü uzan, kollarını başının ilerisine uzat.",
+   "Kollarını, göğsünü ve bacaklarını aynı anda yerden kaldır.",
+   "Tepede 1–2 saniye bekle; belini ve kalçanı sık.",
+   "Kontrollü şekilde yere in."
+  ],
+  "tips": [
+   "Boynunu geriye kırma, bakışın yere dönük olsun.",
+   "Hızlı yaylanma yapma."
+  ],
+  "primary": [
+   "Bel"
+  ],
+  "secondary": [
+   "Kalça",
+   "Arka bacak"
+  ],
+  "met": 3,
+  "aka": [
+   "süpermen",
+   "superman",
+   "supermen",
+   "yüzüstü bel kaldırma",
+   "bel hareketi"
+  ],
+  "fedb": "Superman"
+ },
+ {
+  "id": "machine-back-ext",
+  "steps": [
+   "Makineye otur, sırtının üst kısmını pede yasla ve ayaklarını platforma sabitle.",
+   "Kollarını göğsünde çaprazla ya da tutacakları kavra.",
+   "Belinden geriye doğru iterek gövdeni kontrollü şekilde düzleştir.",
+   "Yavaşça öne dönerek başlangıca gel."
+  ],
+  "tips": [
+   "Hareketi savurarak yapma.",
+   "Sonda belini aşırı geriye bükme."
+  ],
+  "primary": [
+   "Bel"
+  ],
+  "secondary": [
+   "Kalça",
+   "Arka bacak"
+  ],
+  "met": 4,
+  "aka": [
+   "makinede bel ekstansiyonu",
+   "back extension machine",
+   "bel makinesi",
+   "lower back machine"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "reverse-hyper",
+  "steps": [
+   "Makinenin pedine yüzüstü uzan; kalçan pedin ucunda, bacakların aşağı sarkık olsun.",
+   "Tutacakları kavra, ayak bileklerini kayışa ya da pedin arkasına yerleştir.",
+   "Kalçanı sıkarak bacaklarını gövdenle aynı hizaya gelene kadar geriye kaldır.",
+   "Bacaklarını kontrollü şekilde indir."
+  ],
+  "tips": [
+   "Bacaklarını savurma, belini aşırı bükme.",
+   "Hareketi kalçandan başlat."
+  ],
+  "primary": [
+   "Kalça",
+   "Bel"
+  ],
+  "secondary": [
+   "Arka bacak"
+  ],
+  "met": 4.5,
+  "aka": [
+   "ters hiperekstansiyon",
+   "reverse hyper",
+   "reverse hyperextension",
+   "ters hyper"
+  ],
+  "fedb": "Reverse_Hyperextension"
+ },
+ {
+  "id": "smith-shoulder-press",
+  "steps": [
+   "Dik sehpayı Smith makinesinin altına yerleştir; bar yüzünün hemen önünden insin.",
+   "Barı omuz genişliğinden biraz geniş kavra, kilidi aç.",
+   "Barı kontrollü şekilde çene hizasına indir.",
+   "Barı başının üstüne doğru it, dirsekleri kilitleme."
+  ],
+  "tips": [
+   "Belini sehpadan ayırıp aşırı kavis yapma.",
+   "Barı ensenin arkasına indirme."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Triceps",
+   "Trapez"
+  ],
+  "met": 5.5,
+  "aka": [
+   "smith omuz presi",
+   "smith shoulder press",
+   "smith overhead press",
+   "smith military press"
+  ],
+  "fedb": "Smith_Machine_Overhead_Shoulder_Press"
+ },
+ {
+  "id": "landmine-press",
+  "steps": [
+   "Halterin bir ucunu landmine aparatına ya da köşeye sabitle, diğer ucunu tek elle omuz hizasında tut.",
+   "Ayaklarını omuz genişliğinde aç ya da bir ayağını geriye al; karnını sık.",
+   "Barı yukarı ve ileri doğru kolun uzayana kadar it.",
+   "Kontrollü şekilde omzuna geri indir."
+  ],
+  "tips": [
+   "Belini geriye bükme, kaburgalarını aşağıda tut.",
+   "Baş üstü preste omzu rahatsız olanlar için iyi bir seçenektir."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Göğüs",
+   "Triceps",
+   "Karın"
+  ],
+  "met": 5.5,
+  "aka": [
+   "landmine press",
+   "landmine omuz presi",
+   "tek kol landmine",
+   "köşe presi"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "one-arm-db-press",
+  "steps": [
+   "Dambılı tek elle omuz hizasına getir; avuç için öne ya da içe baksın.",
+   "Boştaki elini beline koy ya da sabit bir yere tutun, karnını sık.",
+   "Dambılı başının üstüne doğru kolun uzayana kadar it.",
+   "Kontrollü şekilde omuz hizasına indir."
+  ],
+  "tips": [
+   "Gövdeni yana eğme.",
+   "Belini aşırı kavislendirme."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Triceps",
+   "Karın"
+  ],
+  "met": 5,
+  "aka": [
+   "tek kol dambil omuz presi",
+   "one arm shoulder press",
+   "tek kol shoulder press",
+   "tek kol overhead press"
+  ],
+  "fedb": "Dumbbell_One-Arm_Shoulder_Press"
+ },
+ {
+  "id": "cable-front-raise",
+  "steps": [
+   "Makarayı en alta ayarla, sırtını makineye dön ve tutacağı tek elle üstten kavra.",
+   "Kolunu uyluğunun önünde, dirseğin hafif bükük tut.",
+   "Kolunu öne doğru omuz hizasına kadar kaldır.",
+   "Kontrollü şekilde indir."
+  ],
+  "tips": [
+   "Gövdenle sallanma.",
+   "Omuz hizasının üstüne çıkmana gerek yok."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Göğüs"
+  ],
+  "met": 3.5,
+  "aka": [
+   "kabloda one kaldirma",
+   "cable front raise",
+   "kablo ön omuz",
+   "front raise kablo"
+  ],
+  "fedb": "Front_Cable_Raise"
+ },
+ {
+  "id": "pike-pushup",
+  "steps": [
+   "Şınav pozisyonundan kalçanı yukarı kaldır; vücudun ters V şeklini alsın.",
+   "Ellerin omuz genişliğinden biraz geniş, bacakların mümkün olduğunca düz olsun.",
+   "Dirseklerini bükerek başının tepesini ellerinin biraz önüne, yere doğru indir.",
+   "Yeri iterek kollarını uzat."
+  ],
+  "tips": [
+   "Ayaklarını bir yükseltiye koyarsan hareket zorlaşır.",
+   "Dirseklerini yana tam açma."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Triceps",
+   "Göğüs"
+  ],
+  "met": 5.5,
+  "aka": [
+   "pike sinav",
+   "pike push up",
+   "ters v şınav",
+   "omuz şınavı",
+   "omuz sinavi"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "machine-lateral-raise",
+  "steps": [
+   "Koltuğu, omuzların makinenin dönme ekseniyle aynı hizaya gelecek şekilde ayarla.",
+   "Kollarını pedlerin iç tarafına yerleştir, tutacakları kavra.",
+   "Dirseklerinle iterek kollarını yana doğru omuz hizasına kadar kaldır.",
+   "Kontrollü şekilde indir."
+  ],
+  "tips": [
+   "Omuzlarını kulaklarına çekme.",
+   "Gövdeni sallayarak hız alma."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Trapez"
+  ],
+  "met": 3.5,
+  "aka": [
+   "makinede yana acis",
+   "machine lateral raise",
+   "lateral raise makinesi",
+   "yan omuz makinesi"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "cable-y-raise",
+  "steps": [
+   "İki makarayı en alta ayarla, ortada dur ve tutacakları çapraz kavra (sağ el sol makarayı, sol el sağ makarayı).",
+   "Kolların önünde çapraz, dirseklerin hafif bükük dur.",
+   "Kollarını yukarı ve yana doğru açarak başının üstünde Y şekli oluştur.",
+   "Kontrollü şekilde başlangıca indir."
+  ],
+  "tips": [
+   "Hafif ağırlık seç, belini geriye bükme.",
+   "Omuzlarını kulaklarına çekmeden kaldır."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Trapez",
+   "Orta sırt"
+  ],
+  "met": 3.5,
+  "aka": [
+   "kabloda y kaldiris",
+   "cable y raise",
+   "y raise",
+   "kablo y açış"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "leaning-lateral-raise",
+  "steps": [
+   "Bir elinle direğe ya da makineye tutun, ayaklarını direğin dibine koy ve gövdeni yana doğru yasla.",
+   "Diğer elinde dambılı uyluğunun yanında, kolun aşağı sarkık tut.",
+   "Dirseğin hafif bükük, kolunu yana doğru omuz hizasına kadar kaldır.",
+   "Kontrollü şekilde indir."
+  ],
+  "tips": [
+   "Yaslanmak hareket açıklığını artırır; normalden hafif ağırlık seç.",
+   "Gövdenle savurma."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Trapez"
+  ],
+  "met": 3.5,
+  "aka": [
+   "yaslanarak yana acis",
+   "leaning lateral raise",
+   "tek kol lateral raise",
+   "eğik yana açış"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "band-lateral-raise",
+  "steps": [
+   "Bandın ortasına iki ayağınla bas, uçlarını iki elinle kavra.",
+   "Dik dur, kolların yanda ve dirseklerin hafif bükük olsun.",
+   "Kollarını yana doğru omuz hizasına kadar kaldır.",
+   "Bandın çekişine direnerek kontrollü indir."
+  ],
+  "tips": [
+   "Omuzlarını kulaklarına çekme.",
+   "Bandı kısaltarak direnci artırabilirsin."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Trapez"
+  ],
+  "met": 3,
+  "aka": [
+   "bantla yana acis",
+   "band lateral raise",
+   "lastikle yana açış",
+   "direnç bandı lateral raise"
+  ],
+  "fedb": "Lateral_Raise_-_With_Bands"
+ },
+ {
+  "id": "cable-upright-row",
+  "steps": [
+   "Alt makaraya düz bar ya da ip tak, omuz genişliğinden biraz dar üstten kavra.",
+   "Dik dur, kolların uzun ve bar uyluklarının önünde olsun.",
+   "Dirseklerini yukarı ve yana açarak barı göğüs hizasına çek.",
+   "Kontrollü şekilde indir."
+  ],
+  "tips": [
+   "Dirseklerini omuz hizasının üstüne çıkarma.",
+   "Omzunda sıkışma hissedersen tutuşu genişlet."
+  ],
+  "primary": [
+   "Omuz",
+   "Trapez"
+  ],
+  "secondary": [
+   "Biceps",
+   "Ön kol"
+  ],
+  "met": 4.5,
+  "aka": [
+   "kabloda dik cekis",
+   "cable upright row",
+   "upright row",
+   "kablo çeneye çekiş"
+  ],
+  "fedb": "Upright_Cable_Row"
+ },
+ {
+  "id": "incline-reverse-fly",
+  "steps": [
+   "Eğimli sehpaya (30–45°) yüzüstü uzan, göğsünü pede daya.",
+   "Dambılları avuç içlerin birbirine bakacak şekilde tut, kollarını aşağı sarkıt.",
+   "Dirseklerin hafif bükük, kollarını yana doğru omuz hizasına kadar aç.",
+   "Kontrollü şekilde indir."
+  ],
+  "tips": [
+   "Hafif ağırlık seç, savurma.",
+   "Göğsünü sehpadan kaldırma."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Orta sırt",
+   "Trapez"
+  ],
+  "met": 3.5,
+  "aka": [
+   "egimli sehpada arka omuz acis",
+   "chest supported reverse fly",
+   "reverse fly",
+   "arka omuz açış",
+   "rear delt fly"
+  ],
+  "fedb": "Reverse_Flyes"
+ },
+ {
+  "id": "rear-delt-row",
+  "steps": [
+   "Dambılları al, kalçadan eğil; gövden yere neredeyse paralel, sırtın düz olsun.",
+   "Dambılları üstten tutuşla omuzlarının altında tut.",
+   "Dirseklerini yana açarak (gövdeye ~70–90°) dambılları göğüs hizasına çek.",
+   "Kontrollü şekilde indir."
+  ],
+  "tips": [
+   "Normal kürekten daha hafif ağırlık kullan.",
+   "Dirseklerin gövdeye yaklaşırsa yük kanada kayar."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Orta sırt",
+   "Trapez",
+   "Biceps"
+  ],
+  "met": 4.5,
+  "aka": [
+   "dambilla arka omuz kurek",
+   "rear delt row",
+   "arka omuz row",
+   "geniş dirsek kürek"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "band-face-pull",
+  "steps": [
+   "Bandı yüz hizasında sağlam bir yere bağla, uçlarını iki elinle kavra.",
+   "Kolların uzun, bant gergin olacak kadar geriye adım at.",
+   "Dirseklerini yüksek tutarak bandı yüzüne doğru çek, ellerini kulaklarının yanına ayır.",
+   "Kürek kemiklerini sık, kontrollü geri bırak."
+  ],
+  "tips": [
+   "Belini geriye bükme.",
+   "Isınmada yüksek tekrarla yapılabilir."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Orta sırt",
+   "Trapez"
+  ],
+  "met": 3,
+  "aka": [
+   "bantla yuze cekis",
+   "band face pull",
+   "lastikle face pull",
+   "direnç bandı face pull"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "side-lying-ext-rot",
+  "steps": [
+   "Yan yat, üstteki elinde hafif bir dambıl tut; dirseğin 90° bükülü ve gövdene yapışık olsun.",
+   "Ön kolun karnının önünde, yere doğru dursun.",
+   "Dirseğini gövdenden ayırmadan ön kolunu yukarı doğru döndür.",
+   "Kontrollü şekilde başlangıca indir."
+  ],
+  "tips": [
+   "Çok hafif ağırlık yeterlidir (1–3 kg).",
+   "Dirseğinle gövden arasına katlanmış havlu koyabilirsin."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [],
+  "met": 2.5,
+  "aka": [
+   "yan yatarak dis rotasyon",
+   "side lying external rotation",
+   "rotator cuff",
+   "dış rotasyon dambıl",
+   "external rotation"
+  ],
+  "fedb": "External_Rotation"
+ },
+ {
+  "id": "int-rot-cable",
+  "steps": [
+   "Makarayı dirsek hizasına ayarla, makineye yan dön ve tutacağı makineye yakın elinle kavra.",
+   "Dirseğini 90° bük ve gövdene yapıştır; ön kolun makaraya doğru baksın.",
+   "Dirseğini ayırmadan ön kolunu karnına doğru içe döndür.",
+   "Kontrollü şekilde başlangıca dön."
+  ],
+  "tips": [
+   "Hafif ağırlık kullan, gövdeni döndürme.",
+   "Dirseğinle gövden arasına katlanmış havlu koyabilirsin."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Göğüs"
+  ],
+  "met": 2.5,
+  "aka": [
+   "kablo ic rotasyon",
+   "cable internal rotation",
+   "iç rotasyon",
+   "rotator cuff kablo",
+   "internal rotation"
+  ],
+  "fedb": "Cable_Internal_Rotation"
+ },
+ {
+  "id": "ext-rot-9090",
+  "steps": [
+   "Hafif dambılları al; üst kollarını yana, omuz hizasına kaldır ve dirseklerini 90° bük.",
+   "Ön kolların öne, yere paralel baksın.",
+   "Dirseklerinin yerini değiştirmeden ön kollarını yukarı, dikey konuma döndür.",
+   "Kontrollü şekilde yere paralel konuma indir."
+  ],
+  "tips": [
+   "Çok hafif ağırlık kullan (1–3 kg).",
+   "Dirseklerin omuz hizasının altına düşmesin."
+  ],
+  "primary": [
+   "Omuz"
+  ],
+  "secondary": [
+   "Trapez"
+  ],
+  "met": 3,
+  "aka": [
+   "90 derece dis rotasyon",
+   "90/90 external rotation",
+   "9090 rotasyon",
+   "rotator cuff dambıl",
+   "dış rotasyon"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "bayesian-curl",
+  "steps": [
+   "Makarayı en alta ayarla, tutacağı tek elle kavra ve sırtını makineye dön.",
+   "Bir adım öne çık; kolun gövdenin biraz gerisinde, uzun kalsın.",
+   "Dirseğini sabit tutarak tutacağı omzuna doğru bük.",
+   "Kolunu kontrollü şekilde arkaya doğru tamamen uzat."
+  ],
+  "tips": [
+   "Dirseğin öne kaymasın, gövdenin gerisinde kalsın.",
+   "Altta pazının gerildiğini hisset."
+  ],
+  "primary": [
+   "Biceps"
+  ],
+  "secondary": [
+   "Ön kol"
+  ],
+  "met": 3.5,
+  "aka": [
+   "bayesian curl",
+   "arkadan kablo curl",
+   "bayesian kablo pazi bukme",
+   "behind body cable curl",
+   "kablo curl"
+  ],
+  "fedb": null
+ },
+ {
+  "id": "machine-curl",
+  "steps": [
+   "Koltuğu, üst kolların pede tam oturacak şekilde ayarla.",
+   "Tutacakları alttan kavra, kollarını uzat.",
+   "Dirseklerini bükerek tutacakları omuzlarına doğru çek.",
+   "Kontrollü şekilde indir, dirsekleri tam kilitleme."
+  ],
+  "tips": [
+   "Dirseklerini pedden kaldırma.",
+   "Omuzlarını öne yuvarlama."
+  ],
+  "primary": [
+   "Biceps"
+  ],
+  "secondary": [
+   "Ön kol"
+  ],
+  "met": 3.5,
+  "aka": [
+   "makinede pazi bukme",
+   "machine curl",
+   "biceps makinesi",
+   "makine curl",
+   "pazı makinesi"
+  ],
+  "fedb": "Machine_Bicep_Curl"
+ },
+ {
+  "id": "db-preacher-curl",
+  "steps": [
+   "Scott sehpasına otur, tek kolunun arkasını pede yasla ve dambılı alttan kavra.",
+   "Kolunu neredeyse tamamen uzatana kadar kontrollü indir.",
+   "Üst kolunu pedden ayırmadan dambılı omzuna doğru bük.",
+   "Tepede pazını sık ve diğer kolla tekrarla."
+  ],
+  "tips": [
+   "Altta dirseğini sertçe kilitleme.",
+   "Omzunu öne düşürerek ağırlığı çalma."
+  ],
+  "primary": [
+   "Biceps"
+  ],
+  "secondary": [
+   "Ön kol"
+  ],
+  "met": 3.5,
+  "aka": [
+   "scott dambil curl",
+   "dumbbell preacher curl",
+   "preacher curl",
+   "scott curl",
+   "tek kol scott"
+  ],
+  "fedb": "One_Arm_Dumbbell_Preacher_Curl"
+ },
+ {
+  "id": "spider-curl",
+  "steps": [
+   "Eğimli sehpaya (45°) yüzüstü uzan, göğsünü pede daya.",
+   "Dambılları alttan kavra, kollarını yere dik şekilde aşağı sarkıt.",
+   "Üst kollarını sabit tutarak dambılları omuzlarına doğru bük.",
+   "Kollarını kontrollü şekilde tamamen uzat."
+  ],
+  "tips": [
+   "Dirseklerini geriye çekme, üst kol yere dik kalsın.",
+   "Sallanmadan, tepede pazını sık."
+  ],
+  "primary": [
+   "Biceps"
+  ],
+  "secondary": [
+   "Ön kol"
+  ],
+  "met": 3.5,
+  "aka": [
+   "orumcek curl",
+   "spider curl",
+   "yüzüstü curl",
+   "eğimli sehpada yüzüstü curl",
+   "prone incline curl"
+  ],
+  "fedb": "Dumbbell_Prone_Incline_Curl"
+ }
+]

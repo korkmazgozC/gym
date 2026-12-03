@@ -12,10 +12,10 @@ const HL_BONES = {
   glutes: ['pelvis', 'thigh_l', 'thigh_r'], arms: ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r'], shoulders: ['clavicle_l', 'clavicle_r', 'upperarm_l', 'upperarm_r'],
   chest: ['spine_03', 'clavicle_l', 'clavicle_r'], lats: ['spine_02', 'spine_03'], traps: ['clavicle_l', 'clavicle_r', 'neck_01', 'spine_03'],
   biceps: ['upperarm_l', 'upperarm_r'], triceps: ['upperarm_l', 'upperarm_r'], forearms: ['lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r'],
-  quads: ['thigh_l', 'thigh_r'], hams: ['thigh_l', 'thigh_r'], calves: ['calf_l', 'calf_r'], delts: ['clavicle_l', 'clavicle_r', 'upperarm_l', 'upperarm_r'],
+  quads: ['thigh_l', 'thigh_r'], hams: ['thigh_l', 'thigh_r'], calves: ['calf_l', 'calf_r'], shins: ['calf_l', 'calf_r'], delts: ['clavicle_l', 'clavicle_r', 'upperarm_l', 'upperarm_r'],
 };
 // Yalnızca ön (f) ya da arka (b) yüzü boyanan gruplar; y: pelvise göre yükseklik sınırı
-const HL_SIDE = { chest: ['f', 0.28], lats: ['b'], traps: ['b', 0.38], biceps: ['f'], triceps: ['b'], quads: ['f'], hams: ['b'], calves: ['b'], core: ['f'] };
+const HL_SIDE = { chest: ['f', 0.28], lats: ['b'], traps: ['b', 0.38], biceps: ['f'], triceps: ['b'], quads: ['f'], hams: ['b'], calves: ['b'], shins: ['f'], core: ['f'] };
 let normalTex = null;
 const loader = new GLTFLoader();
 
@@ -228,11 +228,22 @@ function makeGym(move, rig) {
     parts.push(() => { b.position.copy(grip('l')).add(grip('r')).multiplyScalar(0.5); });
   } else if (eq === 'dumbbell' || eq === 'dumbbell1') {
     for (const s of eq === 'dumbbell1' ? ['r'] : ['l', 'r']) { const d = makeDumbbell(); g.add(d); parts.push(() => d.position.copy(grip(s))); }
-  } else if (eq === 'kettlebell') {
+  } else if (eq === 'landmine') {
+    // Landmine: bir ucu yerde sabit halter; diğer ucu elde
+    const bar = cyl(0.016, 1, M.steel()), pl = cyl(0.17, 0.05, M.plate(), 28), piv = boxm(0.18, 0.06, 0.18, M.dark()); g.add(bar, pl, piv);
+    const a = new THREE.Vector3();
+    parts.push(first => {
+      if (first) { a.set(0, 0.05, P('pelvis').z + rig.fwdSign * 1.55); piv.position.set(0, 0.03, a.z); }
+      const h = fig.lm === 'both' ? grip('l').add(grip('r')).multiplyScalar(0.5) : grip('r');
+      const d = h.clone().sub(a), L = d.length(); d.normalize();
+      span(bar, a, h.clone().addScaledVector(d, 0.12));
+      pl.position.copy(a).addScaledVector(d, L - 0.2); pl.quaternion.setFromUnitVectors(Y, d);
+    });
+  } else if (eq === 'kettlebell' || eq === 'kettlebell1') {
     const k = new THREE.Group(), pl = M.plate();
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.09, 24, 16), pl); ball.position.y = -0.1; k.add(ball);
     const hd = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 20, Math.PI), M.steel()); hd.position.y = -0.02; k.add(hd);
-    g.add(k); parts.push(() => k.position.copy(grip('l')).add(grip('r')).multiplyScalar(0.5));
+    g.add(k); parts.push(() => (eq === 'kettlebell1' ? k.position.copy(grip('r')) : k.position.copy(grip('l')).add(grip('r')).multiplyScalar(0.5)));
   } else if (eq === 'ball' || eq === 'plate' || eq === 'wheel') {
     const m = eq === 'ball' ? new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 16), M.accent())
       : eq === 'plate' ? cyl(0.22, 0.035, M.plate(), 32) : cyl(0.09, 0.06, M.dark(), 28);
@@ -272,7 +283,9 @@ function makeGym(move, rig) {
           a.x = s ? sx * rig.rightSign * (c.w ?? 0.9) : (c.x ?? 0) * rig.rightSign;
           const back = c.z ? Math.sign(c.z) : (a.x ? 0 : -1);
           const tz = c.tz ?? 0.1;
-          tower.position.set(a.x + (back ? 0 : Math.sign(a.x) * 0.1), 1.125, a.z + rig.fwdSign * tz * back); pul.position.copy(a);
+          // Alçak makaralarda kule kısa çizilir (figürü kapatmasın)
+          const th = Math.min(2.25, c.y + 0.3); tower.scale.y = th / 2.25;
+          tower.position.set(a.x + (back ? 0 : Math.sign(a.x) * 0.1), th / 2, a.z + rig.fwdSign * tz * back); pul.position.copy(a);
           if (c.tz) { const beam = boxm(0.06, 0.06, Math.abs(tz) + 0.05, M.dark()); beam.userData.nb = true; beam.position.set(a.x, c.y + 0.06, a.z + rig.fwdSign * tz * back / 2); g.add(beam); }
         }
         const h = s ? grip(s === 'l' ? 'l' : 'r') : eq ? grip('l').add(grip('r')).multiplyScalar(0.5) : grip('r');

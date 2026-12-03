@@ -1,0 +1,176 @@
+id|en|tr|region|sub|equip|level|type
+smith-incline-bench|Smith Machine Incline Bench Press|Smith Makinede Eğimli Göğüs Presi|gogus|ust|smith|beginner|weight
+incline-machine-press|Incline Machine Chest Press|Makinede Eğimli Göğüs Presi|gogus|ust|machine|beginner|weight
+smith-bench|Smith Machine Bench Press|Smith Makinede Göğüs Presi|gogus|orta|smith|beginner|weight
+seated-cable-fly|Seated Cable Chest Fly|Oturarak Kablo Göğüs Açma|gogus|orta|cable|beginner|weight
+knee-pushup|Kneeling Push-Up|Diz Üstü Şınav|gogus|orta|body|beginner|bodyweight
+cable-chest-press|Cable Chest Press|Kabloda Göğüs Presi|gogus|orta|cable|beginner|weight
+weighted-pushup|Weighted Push-Up|Ağırlıklı Şınav|gogus|orta|body|intermediate|bodyweight
+deficit-pushup|Deficit Push-Up|Derin Şınav (Yükseltili)|gogus|orta|body|intermediate|bodyweight
+trx-chest-press|TRX Chest Press|TRX Göğüs Presi|gogus|orta|trx|intermediate|bodyweight
+band-chest-fly|Resistance Band Chest Fly|Bantla Göğüs Açma|gogus|orta|band|beginner|weight
+pushup-plus|Push-Up Plus|Şınav Plus (Kürek Kemiği İtişi)|gogus|orta|body|beginner|bodyweight
+assisted-dip|Assisted Dip (Machine)|Destekli Dips (Makine)|gogus|alt|machine|beginner|weight
+high-low-cable-fly|High-to-Low Cable Fly|Üst Makara Göğüs Çaprazı|gogus|alt|cable|beginner|weight
+weighted-dip|Weighted Chest Dip|Ağırlıklı Dips|gogus|alt|body|expert|bodyweight
+neutral-pullup|Neutral-Grip Pull-Up|Paralel Tutuş Barfiks|sirt|kanat|body|intermediate|bodyweight
+one-arm-pulldown|Single-Arm Lat Pulldown|Tek Kol Lat Çekiş|sirt|kanat|cable|beginner|weight
+underhand-pulldown|Underhand Lat Pulldown|Ters Tutuş Lat Çekiş|sirt|kanat|cable|beginner|weight
+machine-pulldown|Machine Lat Pulldown (Plate-Loaded)|Makinede Lat Çekiş|sirt|kanat|machine|beginner|weight
+wide-neutral-pulldown|Wide Neutral-Grip Lat Pulldown|Geniş Paralel Tutuş Lat Çekiş|sirt|kanat|cable|beginner|weight
+band-pullup|Band-Assisted Pull-Up|Bant Destekli Barfiks|sirt|kanat|band|beginner|bodyweight
+weighted-pullup|Weighted Pull-Up|Ağırlıklı Barfiks|sirt|kanat|body|expert|bodyweight
+machine-pullover|Machine Pullover|Makinede Pullover|sirt|kanat|machine|beginner|weight
+chest-supported-row|Chest-Supported Dumbbell Row|Göğüs Destekli Dambıl Kürek|sirt|orta|dumbbell|beginner|weight
+machine-row|Seated Machine Row|Makinede Kürek|sirt|orta|machine|beginner|weight
+high-row|Iso-Lateral High Row|Makinede Yüksek Kürek|sirt|orta|machine|beginner|weight
+chest-supported-tbar|Chest-Supported T-Bar Row|Göğüs Destekli T-Bar Kürek|sirt|orta|machine|beginner|weight
+wide-cable-row|Wide-Grip Seated Cable Row|Geniş Tutuş Kablo Kürek|sirt|orta|cable|beginner|weight
+pendlay-row|Pendlay Row|Pendlay Kürek (Yerden)|sirt|orta|barbell|intermediate|weight
+seal-row|Seal Row|Sehpada Yüzüstü Halter Kürek|sirt|orta|barbell|intermediate|weight
+meadows-row|Meadows Row|Meadows Kürek (Landmine)|sirt|orta|barbell|intermediate|weight
+smith-row|Smith Machine Bent-Over Row|Smith Makinede Eğilerek Kürek|sirt|orta|smith|beginner|weight
+trx-row|TRX Row|TRX Kürek|sirt|orta|trx|beginner|bodyweight
+smith-shrug|Smith Machine Shrug|Smith Makinede Omuz Silkme|sirt|trapez|smith|beginner|weight
+scapular-pullup|Scapular Pull-Up|Kürek Kemiği Barfiksi|sirt|trapez|body|beginner|bodyweight
+neck-curl|Lying Neck Curl|Yatarak Boyun Bükme|sirt|trapez|other|intermediate|weight
+neck-extension|Lying Neck Extension|Yatarak Boyun Ekstansiyonu|sirt|trapez|other|intermediate|weight
+superman|Superman|Süpermen|sirt|bel|body|beginner|bodyweight
+machine-back-ext|Machine Back Extension|Makinede Bel Ekstansiyonu|sirt|bel|machine|beginner|weight
+reverse-hyper|Reverse Hyperextension|Ters Hiperekstansiyon|sirt|bel|machine|intermediate|weight
+smith-shoulder-press|Smith Machine Shoulder Press|Smith Makinede Omuz Presi|omuz|on|smith|beginner|weight
+landmine-press|Landmine Press|Landmine Omuz Presi|omuz|on|barbell|beginner|weight
+one-arm-db-press|One-Arm Dumbbell Shoulder Press|Tek Kol Dambıl Omuz Presi|omuz|on|dumbbell|intermediate|weight
+cable-front-raise|Cable Front Raise|Kabloda Öne Kaldırma|omuz|on|cable|beginner|weight
+pike-pushup|Pike Push-Up|Pike Şınav|omuz|on|body|intermediate|bodyweight
+machine-lateral-raise|Machine Lateral Raise|Makinede Yana Açış|omuz|yan|machine|beginner|weight
+cable-y-raise|Cable Y-Raise|Kabloda Y Kaldırış|omuz|yan|cable|intermediate|weight
+leaning-lateral-raise|Leaning Dumbbell Lateral Raise|Yaslanarak Tek Kol Yana Açış|omuz|yan|dumbbell|intermediate|weight
+band-lateral-raise|Resistance Band Lateral Raise|Bantla Yana Açış|omuz|yan|band|beginner|weight
+cable-upright-row|Cable Upright Row|Kabloda Dik Çekiş|omuz|yan|cable|beginner|weight
+incline-reverse-fly|Chest-Supported Reverse Fly|Eğimli Sehpada Arka Omuz Açış|omuz|arka|dumbbell|beginner|weight
+rear-delt-row|Dumbbell Rear Delt Row|Dambılla Arka Omuz Kürek|omuz|arka|dumbbell|intermediate|weight
+band-face-pull|Banded Face Pull|Bantla Yüze Çekiş|omuz|arka|band|beginner|weight
+side-lying-ext-rot|Side-Lying Dumbbell External Rotation|Yan Yatarak Dambıl Dış Rotasyon|omuz|rotator|dumbbell|beginner|weight
+int-rot-cable|Cable Internal Rotation|Kablo Omuz İç Rotasyon|omuz|rotator|cable|beginner|weight
+ext-rot-9090|Dumbbell 90/90 External Rotation|Dambılla 90 Derece Dış Rotasyon|omuz|rotator|dumbbell|intermediate|weight
+bayesian-curl|Bayesian Cable Curl|Arkadan Kablo Pazı Bükme (Bayesian)|kol|biceps|cable|intermediate|weight
+machine-curl|Machine Biceps Curl|Makinede Pazı Bükme|kol|biceps|machine|beginner|weight
+db-preacher-curl|Dumbbell Preacher Curl|Scott Sehpasında Dambıl Pazı Bükme|kol|biceps|dumbbell|beginner|weight
+spider-curl|Spider Curl|Örümcek Curl (Yüzüstü Eğimli)|kol|biceps|dumbbell|intermediate|weight
+one-arm-cable-curl|Single-Arm Cable Curl|Tek Kol Kablo Pazı Bükme|kol|biceps|cable|beginner|weight
+high-cable-curl|High Cable Curl|Üst Makarada Çift Kol Pazı Bükme|kol|biceps|cable|intermediate|weight
+preacher-hammer-curl|Preacher Hammer Curl|Scott Sehpasında Çekiç Tutuş|kol|biceps|dumbbell|intermediate|weight
+band-curl|Resistance Band Curl|Bantla Pazı Bükme|kol|biceps|band|beginner|weight
+zottman-curl|Zottman Curl|Zottman Curl|kol|biceps|dumbbell|intermediate|weight
+one-arm-pushdown|Single-Arm Cable Pushdown|Tek Kol Kablo Arka Kol İtiş|kol|triceps|cable|beginner|weight
+machine-triceps|Machine Triceps Extension|Makinede Arka Kol Açma|kol|triceps|machine|beginner|weight
+dip-machine|Seated Dip Machine|Makinede Dips (Oturarak)|kol|triceps|machine|beginner|weight
+cross-cable-triceps|Cross-Body Cable Triceps Extension|Kabloda Çapraz Arka Kol Açma|kol|triceps|cable|intermediate|weight
+cable-kickback-triceps|Cable Triceps Kickback|Kabloda Arka Kol Geri Açış|kol|triceps|cable|beginner|weight
+ez-oh-ext|EZ-Bar Overhead Triceps Extension|EZ Barla Baş Üstü Arka Kol Açma|kol|triceps|barbell|intermediate|weight
+one-arm-oh-ext|One-Arm Dumbbell Overhead Extension|Tek Kol Dambıl Baş Üstü Açma|kol|triceps|dumbbell|beginner|weight
+weighted-triceps-dip|Weighted Triceps Dip|Ağırlıklı Arka Kol Dips|kol|triceps|body|expert|bodyweight
+jm-press|JM Press|JM Pres|kol|triceps|barbell|expert|weight
+dead-hang|Dead Hang|Barda Asılı Kalma|kol|onkol|body|beginner|time
+db-reverse-wrist-curl|Dumbbell Reverse Wrist Curl|Dambılla Ters Bilek Bükme|kol|onkol|dumbbell|beginner|weight
+behind-back-wrist-curl|Behind-the-Back Wrist Curl|Arkadan Halterle Bilek Bükme|kol|onkol|barbell|beginner|weight
+hand-gripper|Hand Gripper|El Yayı (Gripper)|kol|onkol|other|beginner|weight
+split-squat|Split Squat|Split Squat (Sabit Hamle)|bacak|on|dumbbell|beginner|weight
+seated-leg-press|Seated Leg Press|Oturarak Bacak Presi (Yatay)|bacak|on|machine|beginner|weight
+sumo-squat|Sumo Squat|Sumo Squat|bacak|on|dumbbell|beginner|weight
+wall-sit|Wall Sit|Duvarda Oturuş|bacak|on|body|beginner|time
+single-leg-press|Single-Leg Leg Press|Tek Bacak Presi|bacak|on|machine|intermediate|weight
+pendulum-squat|Pendulum Squat|Pendulum Squat|bacak|on|machine|intermediate|weight
+belt-squat|Belt Squat|Kemerli Squat|bacak|on|machine|intermediate|weight
+pistol-squat|Pistol Squat|Pistol Squat (Tek Bacak)|bacak|on|body|expert|bodyweight
+reverse-nordic|Reverse Nordic|Ters Nordic|bacak|on|body|intermediate|bodyweight
+sissy-squat|Sissy Squat|Sissy Squat|bacak|on|body|intermediate|bodyweight
+db-squat|Dumbbell Squat|Dambıllı Squat|bacak|on|dumbbell|beginner|weight
+barbell-lunge|Barbell Lunge|Halterle Lunge|bacak|on|barbell|intermediate|weight
+smith-lunge|Smith Machine Split Squat|Smith Makinede Lunge|bacak|on|smith|beginner|weight
+landmine-squat|Landmine Squat|Landmine Squat|bacak|on|barbell|beginner|weight
+trap-bar-dl|Trap Bar Deadlift|Trap Bar Deadlift (Altıgen Bar)|bacak|arka|barbell|beginner|weight
+single-leg-rdl|Single-Leg Romanian Deadlift|Tek Bacak Romen Deadlift|bacak|arka|dumbbell|intermediate|weight
+nordic-curl|Nordic Hamstring Curl|Nordic Curl|bacak|arka|body|expert|bodyweight
+db-deadlift|Dumbbell Deadlift|Dambılla Deadlift|bacak|arka|dumbbell|beginner|weight
+pull-through|Cable Pull-Through|Kabloda Pull-Through|bacak|arka|cable|beginner|weight
+glute-ham-raise|Glute-Ham Raise|Glute-Ham Raise (GHD)|bacak|arka|machine|expert|bodyweight
+hip-ext-45|45° Hip Extension|45° Kalça Ekstansiyonu|bacak|arka|machine|beginner|bodyweight
+ball-leg-curl|Stability Ball Leg Curl|Pilates Topunda Bacak Bükme|bacak|arka|other|intermediate|bodyweight
+slider-leg-curl|Slider Leg Curl|Kaydırarak Bacak Bükme|bacak|arka|body|intermediate|bodyweight
+sldl|Stiff-Leg Deadlift|Düz Bacak Deadlift (Halter)|bacak|arka|barbell|intermediate|weight
+smith-rdl|Smith Machine Romanian Deadlift|Smith Makinede Romen Deadlift|bacak|arka|smith|beginner|weight
+hip-thrust-machine|Hip Thrust Machine|Makinede Kalça İtme|bacak|kalca|machine|beginner|weight
+smith-hip-thrust|Smith Machine Hip Thrust|Smith Makinede Kalça İtme|bacak|kalca|smith|beginner|weight
+cable-glute-kickback|Cable Glute Kickback|Kabloda Geri Kalça Tekmesi|bacak|kalca|cable|beginner|weight
+machine-glute-kickback|Machine Glute Kickback|Makinede Geri Kalça Tekmesi|bacak|kalca|machine|beginner|weight
+single-leg-hip-thrust|Single-Leg Hip Thrust|Tek Bacak Kalça İtme|bacak|kalca|body|intermediate|bodyweight
+curtsy-lunge|Curtsy Lunge|Çapraz Geri Lunge (Curtsy)|bacak|kalca|dumbbell|intermediate|weight
+cable-hip-abduction|Cable Hip Abduction|Kabloda Bacağı Yana Açma|bacak|diskalca|cable|beginner|weight
+band-lateral-walk|Banded Lateral Walk|Bantla Yan Yürüyüş|bacak|diskalca|band|beginner|bodyweight
+clamshell|Clamshell|İstiridye (Clamshell)|bacak|diskalca|body|beginner|bodyweight
+side-lying-abduction|Side-Lying Hip Abduction|Yan Yatarak Bacak Kaldırma|bacak|diskalca|body|beginner|bodyweight
+fire-hydrant|Fire Hydrant|Yana Diz Kaldırma (Fire Hydrant)|bacak|diskalca|body|beginner|bodyweight
+side-lunge|Lateral Lunge|Yana Lunge|bacak|ic|dumbbell|beginner|weight
+copenhagen-plank|Copenhagen Plank|Kopenhag Plank|bacak|ic|body|expert|time
+cable-hip-adduction|Cable Hip Adduction|Kabloda Bacağı İçe Çekme|bacak|ic|cable|beginner|weight
+cossack-squat|Cossack Squat|Kazak Squat|bacak|ic|body|intermediate|bodyweight
+step-calf-raise|Bodyweight Calf Raise on Step|Basamakta Baldır Kaldırma|bacak|baldir|body|beginner|bodyweight
+single-leg-calf|Single-Leg Calf Raise|Tek Ayak Baldır Kaldırma|bacak|baldir|body|beginner|bodyweight
+tibialis-raise|Tibialis Raise|Kaval Önü Kaldırma (Tibialis)|bacak|baldir|body|beginner|bodyweight
+donkey-calf|Donkey Calf Raise|Donkey Baldır Kaldırma|bacak|baldir|machine|intermediate|weight
+seated-db-calf|Seated Dumbbell Calf Raise|Oturarak Dambılla Baldır|bacak|baldir|dumbbell|beginner|weight
+hollow-hold|Hollow Body Hold|Hollow Hold (Kayık Duruşu)|karin|ust|body|intermediate|time
+v-up|V-Up|V Mekik|karin|ust|body|intermediate|bodyweight
+ball-crunch|Stability Ball Crunch|Pilates Topunda Mekik|karin|ust|other|beginner|bodyweight
+hanging-knee-raise|Hanging Knee Raise|Asılı Diz Çekme|karin|alt|body|beginner|bodyweight
+flutter-kicks|Flutter Kicks|Makas (Flutter Kick)|karin|alt|body|beginner|time
+toes-to-bar|Toes-to-Bar|Ayak Uçları Bara|karin|alt|body|expert|bodyweight
+captain-leg-raise|Captain's Chair Leg Raise|Paralel Barda Düz Bacak Kaldırma|karin|alt|body|intermediate|bodyweight
+seated-knee-tuck|Seated Knee Tuck|Oturarak Diz Çekme|karin|alt|body|beginner|bodyweight
+wood-chop-high|Cable Wood Chop (High to Low)|Kabloda Odun Kesme (Yukarıdan Aşağı)|karin|yan|cable|beginner|weight
+wood-chop-low|Cable Wood Chop (Low to High)|Kabloda Odun Kesme (Aşağıdan Yukarı)|karin|yan|cable|beginner|weight
+cable-twist|Cable Torso Twist|Kabloda Gövde Rotasyonu|karin|yan|cable|beginner|weight
+torso-rotation-machine|Torso Rotation Machine|Gövde Rotasyon Makinesi|karin|yan|machine|beginner|weight
+landmine-rotation|Landmine Rotation|Landmine Rotasyon|karin|yan|barbell|intermediate|weight
+windshield-wiper|Lying Windshield Wiper|Yatarak Silecek|karin|yan|body|intermediate|bodyweight
+hanging-oblique-raise|Hanging Oblique Knee Raise|Asılı Çapraz Diz Çekme|karin|yan|body|intermediate|bodyweight
+heel-touches|Heel Touches|Topuk Dokunma|karin|yan|body|beginner|bodyweight
+bird-dog|Bird Dog|Bird Dog (Çapraz Uzanış)|karin|core|body|beginner|bodyweight
+plank-shoulder-tap|Plank with Shoulder Taps|Omuz Dokunuşlu Plank|karin|core|body|intermediate|bodyweight
+knee-plank|Kneeling Plank|Diz Üstü Plank|karin|core|body|beginner|time
+dragon-flag|Dragon Flag|Dragon Flag|karin|core|body|expert|bodyweight
+l-sit|L-Sit|L Oturuşu|karin|core|body|expert|time
+power-clean|Power Clean|Power Clean (Güç Omuzlama)|tum|olimpik|barbell|expert|weight
+hang-power-clean|Hang Power Clean|Askıdan Power Clean|tum|olimpik|barbell|intermediate|weight
+clean-jerk|Clean and Jerk|Silkme (Clean & Jerk)|tum|olimpik|barbell|expert|weight
+snatch|Snatch|Koparma (Snatch)|tum|olimpik|barbell|expert|weight
+power-snatch|Power Snatch|Power Snatch (Güç Koparma)|tum|olimpik|barbell|expert|weight
+clean|Clean|Omuzlama (Clean)|tum|olimpik|barbell|expert|weight
+overhead-squat|Overhead Squat|Baş Üstü Squat|tum|olimpik|barbell|expert|weight
+clean-press|Clean and Press|Omuzlama ve Pres|tum|olimpik|barbell|intermediate|weight
+db-snatch|Dumbbell Snatch|Tek Kol Dambıl Koparma|tum|olimpik|dumbbell|intermediate|weight
+turkish-getup|Turkish Get-Up|Turkish Get-Up (Türk Kalkışı)|tum|tasima|kettlebell|intermediate|weight
+kb-deadlift|Kettlebell Deadlift|Kettlebell Deadlift|tum|tasima|kettlebell|beginner|weight
+kb-clean|Kettlebell Clean|Kettlebell Omuzlama|tum|tasima|kettlebell|intermediate|weight
+kb-snatch|Kettlebell Snatch|Kettlebell Koparma|tum|tasima|kettlebell|expert|weight
+kb-clean-press|Kettlebell Clean and Press|Kettlebell Omuzlama ve Pres|tum|tasima|kettlebell|intermediate|weight
+one-arm-kb-swing|One-Arm Kettlebell Swing|Tek Kol Kettlebell Salınımı|tum|tasima|kettlebell|intermediate|weight
+kb-front-squat|Kettlebell Front Squat|Kettlebell Ön Squat|tum|tasima|kettlebell|beginner|weight
+sled-push|Sled Push|Kızak İtme|tum|tasima|other|beginner|weight
+suitcase-carry|Suitcase Carry|Tek Elde Taşıma (Bavul Yürüyüşü)|tum|tasima|dumbbell|beginner|weight
+sled-pull|Backward Sled Pull|Kızak Çekme (Geri Geri)|tum|tasima|other|beginner|weight
+bear-crawl|Bear Crawl|Ayı Yürüyüşü|tum|tasima|body|beginner|time
+jump-squat|Jump Squat|Sıçramalı Squat|tum|patlayici|body|beginner|bodyweight
+broad-jump|Broad Jump|Durarak Uzun Atlama|tum|patlayici|body|beginner|bodyweight
+depth-jump|Depth Jump|Derinlik Sıçraması|tum|patlayici|other|expert|bodyweight
+tuck-jump|Tuck Jump|Diz Çekerek Sıçrama|tum|patlayici|body|intermediate|bodyweight
+vertical-jump|Vertical Jump|Dikey Sıçrama|tum|patlayici|body|beginner|bodyweight
+mb-side-throw|Medicine Ball Rotational Throw|Sağlık Topu Yana Fırlatma|tum|patlayici|other|intermediate|weight
+burpee|Burpee|Burpee|tum|kondisyon|body|intermediate|bodyweight
+thruster|Thruster|Thruster (Squat + Pres)|tum|kondisyon|barbell|intermediate|weight
+wall-ball|Wall Ball|Wall Ball (Duvara Top Atışı)|tum|kondisyon|other|beginner|weight
+battle-ropes|Battle Ropes|Battle Rope (Halat Sallama)|tum|kondisyon|other|beginner|time
+jumping-jack|Jumping Jack|Jumping Jack|tum|kondisyon|body|beginner|time
+high-knees|High Knees|Yüksek Diz Koşusu|tum|kondisyon|body|beginner|time
