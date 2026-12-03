@@ -176,10 +176,11 @@ addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 30),
 
 
 function thumb(ex) {
+  // Çizim varsa çizim; yoksa baş harfli rozet (koyu salon fotoğrafları listede çizimlerle uyuşmuyor)
   const a = animOf(ex), art = artOf(ex);
-  if (art) return `<div class="thumb art"><img src="${art.at(-1)}" alt="" loading="lazy">${a?.videos ? `<span class="vid"><svg viewBox="0 0 10 10"><path d="M2 1v8l7-4z"/></svg></span>` : ''}</div>`;
-  if (!a) return `<div class="badge">${esc((ex?.name || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr-TR'))}</div>`;
-  return `<div class="thumb"><img src="${a.videos?.[0]?.poster || a.img[1]}" alt="" loading="lazy">${a.videos ? `<span class="vid"><svg viewBox="0 0 10 10"><path d="M2 1v8l7-4z"/></svg></span>` : ''}</div>`;
+  const vid = a?.videos ? `<span class="vid"><svg viewBox="0 0 10 10"><path d="M2 1v8l7-4z"/></svg></span>` : '';
+  if (art) return `<div class="thumb art"><img src="${art.at(-1)}" alt="" loading="lazy">${vid}</div>`;
+  return `<div class="badge">${esc((ex?.name || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr-TR'))}${vid}</div>`;
 }
 const pageHead = (eyebrow, title, sub = '') =>
   `<div class="page-head"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="large-title">${esc(title)}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
@@ -220,13 +221,53 @@ function route() {
   $$('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   currentRoute = name;
   view.innerHTML = '';
-  view.classList.remove('fade-in'); void view.offsetWidth; view.classList.add('fade-in');
+  // Geçiş türü: sekme kökü → yumuşak geçiş, içeri girme → sağdan kayma, geri dönme → kısa geçiş (iOS'un kendi geri hareketiyle çakışmasın)
+  const h = location.hash || '#/today';
+  const root = !args.length && $$('#tabs a').some(a => a.getAttribute('href') === '#/' + name);
+  let kind = 'fade';
+  if (navStack.at(-2) === h) { navStack.pop(); kind = 'pop'; }
+  else if (root) navStack.splice(0, Infinity, h);
+  else if (navStack.at(-1) !== h) { navStack.push(h); kind = 'push'; }
+  view.classList.remove('nav-fade', 'nav-push', 'nav-pop', 'enter'); void view.offsetWidth; view.classList.add('nav-' + kind, 'enter');
+  clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove('enter'), 900);
   scrollTo(0, 0);
   top.classList.remove('scrolled');
   cleanup = fn(...args) || null;
+  countUp(view);
   updateSessionBar();
 }
 let currentRoute = 'today';
+const navStack = [];
+let enterTimer;
+// Büyük rakamlar ekrana sayarak gelir (yalnızca sayfa açılışında)
+function countUp(root) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const el of $$('.hero-kcal .big, .metric b.num, .stats3 b, .hero-stats b, .kcal-big b', root)) {
+    const tn = el.firstChild;
+    if (!tn || tn.nodeType !== 3) continue;
+    const txt = tn.nodeValue.trim();
+    if (!/^\d{1,3}(\.\d{3})*(,\d)?$/.test(txt) && !/^\d+(,\d)?$/.test(txt)) continue;
+    const dec = txt.includes(',') ? 1 : 0, val = parseFloat(txt.replace(/\./g, '').replace(',', '.'));
+    if (!(val > 0)) continue;
+    const t0 = performance.now(), full = tn.nodeValue;
+    const step = t => {
+      if (!el.isConnected || el.firstChild !== tn) return;
+      const k = Math.min(1, (t - t0) / 650);
+      tn.nodeValue = k < 1 ? fmtN(val * (1 - (1 - k) ** 3), dec) : full;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    tn.nodeValue = '0'; requestAnimationFrame(step);
+  }
+}
+// Dokunsal geri bildirim: Android'de titreşim, iOS'ta (17.4+) gizli anahtar düğmesi üzerinden hafif tık
+const hapticEl = document.createElement('label');
+hapticEl.setAttribute('aria-hidden', 'true');
+hapticEl.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';
+hapticEl.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+document.body.append(hapticEl);
+function haptic() {
+  try { if (navigator.vibrate) navigator.vibrate(12); else hapticEl.click(); } catch {}
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden && currentRoute === 'workout' && db.settings.awake) keepAwake(true); });
 addEventListener('hashchange', route);
 
@@ -536,7 +577,7 @@ function renderSetEditor(box, ex, { target = null, since = null, onSaved = null 
       if (!s.warm) rows.forEach(x => { if (!x.touched && x.kind !== 'warm') { x.w = s.w; x.r = s.r; } });
       if (db.session) addToSession(ex.id);
       save();
-      if (navigator.vibrate) navigator.vibrate(12);
+      haptic();
       if (isPR(ex, s)) celebratePR(ex, s);
       unlockAudio(); unlockSpeech();
       // Drop set bekliyorsa dinlenmeden devam edilir
