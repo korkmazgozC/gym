@@ -705,7 +705,7 @@ body.bare #view { padding: 0; max-width: none; }
 .subtabs button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .subtabs button.on span { color: rgba(255,255,255,.7); }
 .eq-chips { margin-top: 10px; }
-.eq-chips .chip { height: 30px; font-size: 13px; padding: 0 12px; }
+.eq-chips .chip, .lv-chips .chip { height: 30px; font-size: 13px; padding: 0 12px; }
 
 /* Antrenman kartı eylemleri, notlar, alternatifler */
 .wex-actions { display: flex; gap: 6px; margin: 0 0 10px; }
@@ -1213,3 +1213,9 @@ body.focus #rest { bottom: calc(var(--bottom) + 14px); }
 .coach-good > div + div, .coach-focus > div + div { margin-top: 10px; }
 .coach-good svg.i { width: 18px; height: 18px; color: var(--good); flex: none; margin-top: 1px; }
 .coach-focus i { width: 22px; height: 22px; border-radius: 50%; background: var(--grad); color: #fff; font-style: normal; font-weight: 700; font-size: 12px; display: grid; place-items: center; flex: none; }
+
+/* Hareket seviyesi */
+.lv { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--good); }
+.lv.intermediate { background: var(--warn); }
+.lv.expert { background: var(--danger); }
+.lv-chips { margin-top: 8px; }

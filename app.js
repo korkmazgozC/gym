@@ -975,25 +975,31 @@ function renderRegion(reg, sub) {
   if (sub && !SUBS[reg.id]?.some(x => x[0] === sub)) sub = '';
   const all = allExercises().filter(e => e.region === reg.id);
   const wk = weeklyRegionSets()[reg.id];
-  let equip = db.settings.equip || 'all';
+  let equip = db.settings.equip || 'all', lvl = LEVELS[db.settings.exLevel] ? db.settings.exLevel : 'all';
   setHeader(sub ? subName(reg.id, sub) : reg.name, { back: true, always: true, action: `<a class="top-btn" href="#/new" aria-label="Özel hareket ekle">${icon('plus')}</a>` });
   view.innerHTML = pageHead(`${reg.name} · ${all.length} hareket${wk ? ` · bu hafta ${wk} set` : ''}`, sub ? subName(reg.id, sub) : reg.name) + `
     <label class="search">${icon('search')}<input id="lib-q" type="search" placeholder="${esc(reg.name)} hareketlerinde ara" autocomplete="off"></label>
     <div class="subtabs">${[['', 'Tümü'], ...SUBS[reg.id]].map(([k, n]) => `<button class="${k === sub ? 'on' : ''}" data-s="${k}">${n}<span>${k ? all.filter(e => e.sub === k).length : all.length}</span></button>`).join('')}</div>
     <div class="chips eq-chips">${[['all', 'Tüm ekipman'], ...EQUIPMENT].map(([k, n]) => `<button class="chip ${k === equip ? 'on' : ''}" data-e="${k}">${n}</button>`).join('')}</div>
+    <div class="chips lv-chips">${[['all', 'Tüm seviyeler'], ...Object.entries(LEVELS)].map(([k, n]) => `<button class="chip ${k === lvl ? 'on' : ''}" data-l="${k}">${k === 'all' ? '' : `<i class="lv ${k}"></i>`}${n}</button>`).join('')}</div>
     <div id="lib-body"></div>`;
   let q = '';
   const draw = () => {
-    const list = searchEx(all.filter(e => (!sub || e.sub === sub) && (equip === 'all' || e.equip === equip)), q);
+    const list = searchEx(all.filter(e => (!sub || e.sub === sub) && (equip === 'all' || e.equip === equip) && (lvl === 'all' || e.level === lvl)), q);
     const groups = sub || q.trim() ? [[sub || 'q', list]] : [...SUBS[reg.id].map(([k]) => [k, list.filter(e => e.sub === k)]), ['', list.filter(e => !e.sub)]];
     const html = groups.filter(([, l]) => l.length).map(([k, l]) =>
       `${sub || q.trim() ? '<div style="height:12px"></div>' : `<div class="group-title">${k ? subName(reg.id, k) : 'Kendi hareketlerin'} · ${l.length}</div>`}<div class="list">${l.map(e => libItem(e)).join('')}</div>`).join('');
-    $('#lib-body').innerHTML = html || `<div style="margin-top:14px">${emptyBox('search', 'Sonuç yok', equip !== 'all' ? 'Bu ekipmanla hareket yok; başka bir ekipman seç.' : 'Farklı bir arama dene.')}</div>`;
+    $('#lib-body').innerHTML = html || `<div style="margin-top:14px">${emptyBox('search', 'Sonuç yok', equip !== 'all' || lvl !== 'all' ? 'Bu ekipman ve seviyede hareket yok; filtreleri genişlet.' : 'Farklı bir arama dene.')}</div>`;
   };
   $$('.subtabs button', view).forEach(b => b.addEventListener('click', () => location.replace(`#/lib/${reg.id}${b.dataset.s ? '/' + b.dataset.s : ''}`)));
   $$('.eq-chips .chip', view).forEach(b => b.addEventListener('click', () => {
     equip = db.settings.equip = b.dataset.e; save();
     $$('.eq-chips .chip', view).forEach(x => x.classList.toggle('on', x === b));
+    draw();
+  }));
+  $$('.lv-chips .chip', view).forEach(b => b.addEventListener('click', () => {
+    lvl = db.settings.exLevel = b.dataset.l; save();
+    $$('.lv-chips .chip', view).forEach(x => x.classList.toggle('on', x === b));
     draw();
   }));
   $('#lib-q').addEventListener('input', e => { q = e.target.value; draw(); });
@@ -1050,7 +1056,7 @@ function libItem(ex, pickMode) {
     const last = ss.reduce((a, b) => (a.ts > b.ts ? a : b));
     meta = `${fmtSet(ex, last)} · ${daysAgo(last.date)}`;
   }
-  const inner = `${thumb(ex)}<div class="grow"><div class="name">${esc(ex.name)}</div><div class="meta">${esc(meta)}${ex.custom ? ' · özel' : ''}</div></div>${icon(pickMode ? 'plus' : 'chev', 'chev')}`;
+  const inner = `${thumb(ex)}<div class="grow"><div class="name">${esc(ex.name)}</div><div class="meta">${LEVELS[ex.level] ? `<i class="lv ${ex.level}" title="${LEVELS[ex.level]}"></i>` : ''}${esc(meta)}${ex.custom ? ' · özel' : ''}</div></div>${icon(pickMode ? 'plus' : 'chev', 'chev')}`;
   return pickMode ? `<button class="item" data-pick="${esc(ex.id)}" style="width:100%;text-align:left">${inner}</button>`
     : `<a class="item" href="#/ex/${encodeURIComponent(ex.id)}">${inner}</a>`;
 }
