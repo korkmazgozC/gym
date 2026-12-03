@@ -3029,6 +3029,15 @@ function renderHist() {
     }).join('')}
     ${low.length ? `<div class="tip" style="margin-top:14px">${icon('bulb')}<span class="small muted">${esc(low.join(', '))} bu hafta az çalıştı. Dengeli gelişim için bölge başına haftada 10–20 set önerilir.</span></div>` : ''}</div>` : '';
 
+  // İlk kullanım: boş tablolar yerine tek bir davet
+  if (!dates.length) {
+    view.innerHTML = pageHead('Henüz kayıt yok', 'Geçmiş') + `
+      <div class="card empty-hero"><div class="ic">${icon('trend')}</div><b>İlerlemen burada birikecek</b>
+        <p>Kaydettiğin her set; haftalık rapora, rekorlara, kas dengesine ve akıllı koç önerilerine dönüşür.</p>
+        <a class="btn" href="#/today">${icon('play')} İlk antrenmanını başlat</a>
+        <a class="alt" href="#/backup">Hevy ya da Strong kullandıysan geçmişini içe aktar</a></div>`;
+    return;
+  }
   view.innerHTML = pageHead(`${dates.length} gün`, 'Geçmiş') + `
     <a class="slim coach-slim" href="#/coach" style="margin:0 0 10px"><div class="ic">${icon('bulb')}</div><div class="grow"><b>Akıllı koç</b><span>Haftalık özet, plato ve denge önerileri</span></div>${icon('chev', 'chev')}</a>
     <div class="hist-links"><a href="#/report/week/0">${icon('bars')}<b>Haftalık rapor</b></a><a href="#/report/month/0">${icon('calendar')}<b>Aylık rapor</b></a><a href="#/records">${icon('trophy')}<b>Rekorlar</b></a><a href="#/recap">${icon('bolt')}<b>Yıl özeti</b></a></div>

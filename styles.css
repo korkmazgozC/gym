@@ -1275,3 +1275,18 @@ body.focus #rest { bottom: calc(var(--bottom) + 14px); }
 @media (prefers-reduced-motion: reduce) {
   .nav-fade, .nav-pop, .nav-push, .enter > *, .enter .bar i, .enter .progress i, #tabs a.on svg.i { animation: none; }
 }
+
+/* Bildirim: uzun metin taşmaz, iki satıra iner */
+#toast { white-space: normal; width: max-content; max-width: calc(100vw - 28px); border-radius: 22px; line-height: 1.3; }
+#toast svg.i { flex: none; }
+/* Boş durumlar */
+.empty .ic { background: linear-gradient(150deg, rgba(124, 92, 255, .22), rgba(255, 92, 168, .14)); color: #d9ccff; }
+.empty-hero { text-align: center; padding: 34px 22px 24px; background: radial-gradient(120% 90% at 50% 0%, rgba(160, 92, 255, .2), transparent 60%), var(--surface); border-color: rgba(179, 140, 255, .18); border-radius: 30px; }
+.empty-hero .ic { width: 68px; height: 68px; border-radius: 22px; margin: 0 auto 18px; display: grid; place-items: center; background: var(--grad); color: #fff; box-shadow: var(--glow); }
+.empty-hero .ic svg.i { width: 30px; height: 30px; }
+.empty-hero b { display: block; font: 700 22px/1.2 var(--font-d); letter-spacing: -.02em; }
+.empty-hero p { color: var(--text-2); font-size: 15px; line-height: 1.5; margin: 8px 0 22px; }
+.empty-hero .alt { display: block; margin-top: 14px; color: var(--text-2); font-size: 13.5px; font-weight: 600; }
+/* Öğün kartı: başlık tek satır */
+.meal-head .t { font-size: 11.5px; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meal-head .grow { min-width: 0; }
