@@ -654,8 +654,9 @@ function renderToday() {
       const items = plan.items.filter(i => getEx(i.exId));
       const estMin = Math.round(items.reduce((a, i) => a + i.sets, 0) * 2.5);
       const a = items.map(i => animOf(getEx(i.exId))).find(Boolean);
-      const img = a ? a.img?.[1] || a.videos?.[0]?.poster : '';
-      html += `<div class="next ${img ? 'photo' : ''}" style="margin-top:12px">${img ? `<img class="bgimg" src="${img}" alt="">` : ''}<div class="in">
+      const art = items.map(i => artOf(getEx(i.exId))).find(Boolean);
+      const img = art ? art.at(-1) : a ? a.img?.[1] || a.videos?.[0]?.poster : '';
+      html += `<div class="next ${img ? 'photo' : ''} ${art ? 'art' : ''}" style="margin-top:12px">${img ? `<img class="bgimg" src="${img}" alt="">` : ''}<div class="in">
         <div class="eyebrow">${icon('dumbbell')}${doneToday.length ? 'Sıradaki antrenman' : 'Bugünün antrenmanı'}</div><h2>${esc(plan.name)}</h2>
         <div class="meta-line">${items.length} hareket · yaklaşık ${estMin} dk · ${esc(programName())}</div>
         <button class="btn" id="start-plan">${icon('play')} Antrenmana başla</button>
@@ -851,8 +852,8 @@ function renderLib(region, sub) {
   const levels = Object.fromEntries(REGIONS.map(r => [r.id, setLevel(r.id, wk[r.id])]));
   const count = id => allExercises().filter(e => e.region === id).length;
   const tiles = `<div class="rtiles">${REGIONS.map(r => {
-    const [exId, i] = REGION_COVER[r.id], img = EX_BY_ID[exId]?.img?.[i];
-    return `<a class="rtile" href="#/lib/${r.id}">${img ? `<img src="${img}" alt="">` : ''}
+    const [exId, i] = REGION_COVER[r.id], art = artOf(EX_BY_ID[r.id === 'karin' ? 'crunch' : exId]) || artOf(EX_BY_ID[exId]), img = art ? art.at(-1) : EX_BY_ID[exId]?.img?.[i];
+    return `<a class="rtile ${art ? 'art' : ''}" href="#/lib/${r.id}">${img ? `<img src="${img}" alt="">` : ''}
       ${wk[r.id] ? `<span class="rt-badge l${levels[r.id]}">Bu hafta ${wk[r.id]} set</span>` : ''}
       <div class="rt-text"><b>${r.name}</b><span>${count(r.id)} hareket</span></div></a>`;
   }).join('')}</div>`;
@@ -1648,9 +1649,9 @@ function ringsCard(today) {
   const m = metrics(), st = dayStats(today), f = db.food[today] || { kcal: 0, protein: 0 };
   const goal = db.profile.days || 3, act = activeDaysThisWeek();
   const rows = [
-    ['Bu hafta', act, goal, 'gün', ['#7c5cff', '#ff5ca8'], '#a87bff'],
-    m ? ['Protein', f.protein, m.protein, 'g', ['#3ee0a6', '#3ec6e0'], '#3ee0b8'] : ['Hareket', st.min, 30, 'dk', ['#3ee0a6', '#3ec6e0'], '#3ee0b8'],
-    m ? ['Kalori', f.kcal, m.goalKcal + st.kcal, 'kcal', ['#ffb547', '#ff7a5c'], '#ff9a50'] : ['Yakılan', st.kcal, 300, 'kcal', ['#ffb547', '#ff7a5c'], '#ff9a50'],
+    ['Bu hafta', act, goal, 'gün', ['#a184ff', '#a184ff'], '#a184ff'],
+    m ? ['Protein', f.protein, m.protein, 'g', ['#d9ceff', '#d9ceff'], '#d9ceff'] : ['Hareket', st.min, 30, 'dk', ['#d9ceff', '#d9ceff'], '#d9ceff'],
+    m ? ['Kalori', f.kcal, m.goalKcal + st.kcal, 'kcal', ['#6c5ad6', '#6c5ad6'], '#6c5ad6'] : ['Yakılan', st.kcal, 300, 'kcal', ['#6c5ad6', '#6c5ad6'], '#6c5ad6'],
   ];
   const R = [60, 45, 30];
   const svg = `<svg class="rings" viewBox="0 0 136 136" aria-hidden="true"><defs>${rows.map((r, i) => `<linearGradient id="rg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${r[4][0]}"/><stop offset="1" stop-color="${r[4][1]}"/></linearGradient>`).join('')}</defs>
@@ -1691,8 +1692,8 @@ function nutritionSummary(m, st, today) {
   const ok = q.filter(x => x[0]).length;
   return `<div class="quests-head"><h2>Günün hedefleri</h2><span class="num">${ok === q.length ? `<span class="qdone">${icon('check')}Hepsi tamam</span>` : `${ok} / ${q.length}`}</span></div>
     <a class="card quests" href="#/nutrition">${q.map(([done, label, v, val, ic, grad, bg, col, keep]) => `<div class="quest ${done ? (keep ? 'rest' : 'ok') : ''}">
-      <div class="qi" style="background:${bg};color:${col}">${icon(keep || (done ? 'check' : ic))}</div>
-      <div class="g"><b>${esc(label)}<span>${val}</span></b><div class="qb"><i style="width:${clamp(v * 100, 0, 100)}%;background:${grad}"></i></div></div></div>`).join('')}</a>
+      <div class="qi">${icon(keep || (done ? 'check' : ic))}</div>
+      <div class="g"><b>${esc(label)}<span>${val}</span></b><div class="qb"><i style="width:${clamp(v * 100, 0, 100)}%"></i></div></div></div>`).join('')}</a>
     ${m ? '' : `<a class="slim" href="#/profile"><div class="ic" style="background:var(--accent-soft);color:var(--accent)">${icon('user')}</div><div class="grow"><b>Beslenme hedeflerini aç</b><span>Profilini tamamla; protein, su ve kalori hedeflerin hesaplansın</span></div>${icon('chev', 'chev')}</a>`}`;
 }
 function activeDaysThisWeek() {
@@ -3115,7 +3116,7 @@ function renderHist() {
   const balance = recent.length ? `<div class="sec"><h2>Kas dengesi</h2><span class="faint small">son 7 gün</span></div>
     <div class="card">${perRegion.map(({ r, n }) => {
       const goal = r.id === 'karin' ? [6, 15] : [10, 20];
-      const color = n >= goal[0] && n <= goal[1] ? 'var(--good)' : n > goal[1] ? 'var(--blue)' : n >= goal[0] / 2 ? 'var(--warn)' : 'var(--danger)';
+      const color = n >= goal[0] && n <= goal[1] ? 'var(--good)' : n > goal[1] ? 'var(--warn)' : n >= goal[0] / 2 ? 'var(--warn)' : 'var(--danger)';
       return `<div class="track-row"><div class="top"><b>${r.name}</b><span>${n} set · hedef ${goal[0]}–${goal[1]}</span></div>
         <div class="bar"><i style="width:${clamp((n / goal[1]) * 100, n ? 4 : 0, 100)}%;background:${color}"></i></div></div>`;
     }).join('')}
@@ -3369,13 +3370,13 @@ function renderNutrition() {
     <div class="card">
       <div class="card-label">Bugün yediğin</div>
       <div class="kcal-big" style="margin-top:4px"><b>${fmtInt(f.kcal)}</b><span>/ ${fmtInt(kcalT)} kcal</span></div>
-      ${bar(f.kcal, kcalT, 'var(--fire)')}
+      ${bar(f.kcal, kcalT, f.kcal > kcalT * 1.1 ? 'var(--warn)' : 'var(--accent)')}
       ${st.kcal > 5 ? `<div class="faint small" style="margin-top:8px">Bugün sporla yaktığın ~${fmtInt(st.kcal)} kcal hedefine eklendi.</div>` : ''}
       <div class="targets macro4" style="margin-top:14px">
         <div><div class="card-label">Protein</div><b class="num">${fmtInt(f.protein)}<small>/${fmtInt(m.protein)} g</small></b>${bar(f.protein, m.protein, 'var(--accent)')}</div>
-        <div><div class="card-label">Karb.</div><b class="num">${fmtInt(f.c || 0)}<small>/${fmtInt(m.carbs)} g</small></b>${bar(f.c || 0, m.carbs, 'var(--blue)')}</div>
-        <div><div class="card-label">Yağ</div><b class="num">${fmtInt(f.f || 0)}<small>/${fmtInt(m.fat)} g</small></b>${bar(f.f || 0, m.fat, 'var(--fire)')}</div>
-        <div><div class="card-label">Su</div><b class="num">${fmtN(f.water / 1000)}<small>/${fmtN(waterT / 1000)} L</small></b>${bar(f.water, waterT, 'var(--violet)')}</div>
+        <div><div class="card-label">Karb.</div><b class="num">${fmtInt(f.c || 0)}<small>/${fmtInt(m.carbs)} g</small></b>${bar(f.c || 0, m.carbs, 'var(--accent)')}</div>
+        <div><div class="card-label">Yağ</div><b class="num">${fmtInt(f.f || 0)}<small>/${fmtInt(m.fat)} g</small></b>${bar(f.f || 0, m.fat, 'var(--accent)')}</div>
+        <div><div class="card-label">Su</div><b class="num">${fmtN(f.water / 1000)}<small>/${fmtN(waterT / 1000)} L</small></b>${bar(f.water, waterT, 'var(--accent)')}</div>
       </div>
       <button class="btn" id="q-food" style="margin-top:14px">${icon('plus')} Yiyecek ekle</button>
       <div class="quick"><button id="q-scan">${icon('barcode')} Barkod</button><button id="q-meal">${icon('edit')} Hızlı ekle</button><button id="q-water">${icon('drop')} +250 ml</button></div>

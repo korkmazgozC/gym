@@ -1311,3 +1311,43 @@ body.focus #rest { bottom: calc(var(--bottom) + 14px); }
 .fs-star.on { background: rgba(255, 92, 168, .16); color: var(--pink); }
 .fs-star.on svg.i { fill: currentColor; }
 
+
+/* ═══════════════ Renk disiplini
+   Tek vurgu rengi mor. Degrade yalnızca ekranın ana eyleminde (.btn) ve kutlama anlarında.
+   Yeşil = tamamlandı, sarı = dikkat, kırmızı = sorun; başka anlamda kullanılmaz. Seçili durumlar düz. */
+:root { --done: #3ee0a6; --done-soft: rgba(62, 224, 166, .15); --stage: radial-gradient(75% 70% at 50% 42%, #37355a 0%, #1f1f33 55%, #14151f 100%); }
+#tabs a.on svg.i { background: var(--accent-soft); color: var(--violet); box-shadow: none; }
+.subtabs button.on { background: var(--surface-3); color: var(--text); }
+.ob-dots i.on, .dots i.on, .progress i, .pl-prog i, .w-segs i.on { background: var(--accent); }
+#session-bar { background: #211f3a; border: 1px solid rgba(179, 140, 255, .32); box-shadow: 0 12px 30px rgba(0, 0, 0, .5); color: var(--text); }
+#session-bar .pulse { background: var(--accent); }
+#session-bar .go { background: var(--accent-soft); color: var(--violet); }
+#rest .rest-skip, .suggest button, .sug .go, .meal-actions .eat, .coach-focus i, .fs-repeat .ic { background: var(--accent-soft); color: var(--violet); box-shadow: none; }
+.chip-tip, .chip-tip::before { background: #2c2750; color: #e4dcff; }
+.fig-ctl button.on, .mseg b.on, .chip-wrap .chip.on { background: #f2f2f7; color: #0a0b12; border-color: transparent; }
+.choice.on .ic, .pl-ctl button.main, .pr-ic, .rm-days button.on, .sr-ck.go { background: var(--accent); color: #fff; box-shadow: none; }
+.toast-act { background: rgba(255, 255, 255, .14); }
+.w-clock b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--text); -webkit-text-fill-color: currentColor; }
+/* Tamamlandı: düz yeşil */
+.set-r .n, .sr-ck.on, .wday.done .c, .wex-done { background: var(--done-soft); color: var(--done); box-shadow: none; }
+.wday.now.done .c { background: var(--done-soft); color: var(--done); box-shadow: 0 0 0 2px var(--done); }
+.quest .qi { background: var(--accent-soft); color: var(--violet); }
+.quest .qb i { background: var(--accent); }
+.quest.ok .qi { background: var(--done-soft) !important; color: var(--done) !important; }
+.quest.ok .qb i { background: var(--done); }
+.meal-head .ic { background: var(--accent-soft); color: var(--violet); }
+.wstrip-hint svg.i { color: var(--text-3); }
+
+/* ═══════════════ Tek görsel dil: çizimler saydam zeminli, hepsi aynı koyu "sahne" üstünde */
+.media.art { background: var(--stage); }
+.media.art::after { display: none; }
+.media.art .credit { color: rgba(255, 255, 255, .6); background: rgba(10, 11, 18, .45); }
+.thumb.art { background: radial-gradient(80% 80% at 50% 40%, #3a3860, #1c1c2e); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.thumb.art img { object-fit: cover; }
+.rtile.art { background: var(--stage); border-color: rgba(255, 255, 255, .07); box-shadow: none; aspect-ratio: 1 / 1.22; }
+.rtile.art::before, .rtile.art::after { display: none; }
+.rtile.art img { filter: none; object-fit: contain; object-position: center bottom; inset: 34px 6px auto; width: calc(100% - 12px); height: calc(100% - 34px - 62px); z-index: 0; }
+.next.photo.art { background: radial-gradient(52% 70% at 78% 36%, #3f3a6e 0%, #1f1e35 58%, #14151f 100%); border: 1px solid rgba(255, 255, 255, .07); min-height: 250px; }
+.next.photo.art::before, .next.photo.art::after { display: none; }
+.next.photo.art > img.bgimg { filter: none; object-fit: contain; object-position: center bottom; inset: 8px 6px auto auto; width: 46%; height: calc(100% - 8px - 104px); z-index: 0; }
+.next.photo.art h2, .next.photo.art .meta-line { max-width: 56%; }
