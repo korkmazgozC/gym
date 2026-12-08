@@ -1,0 +1,17 @@
+{
+  "name": "Gym Takip",
+  "short_name": "Gym Takip",
+  "description": "Set, tekrar ve ağırlık takibi; hareket çizimleri, videolar ve 3D gösterimler. Hesap gerektirmez, veriler cihazda kalır.",
+  "lang": "tr",
+  "start_url": "./?store#/today",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0b12",
+  "theme_color": "#0a0b12",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

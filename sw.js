@@ -2,10 +2,11 @@
 //  - Uygulama dosyaları, fotoğraflar ve video kapakları ilk açılışta önbelleğe alınır.
 //  - Videolar (vid/*.mp4) uygulama içinden "İnternetsiz kullanım için indir" ile ayrı önbelleğe (gym-media-*) kaydedilir.
 // Dosyaları değiştirdiğinde VERSION'u artır ki telefondaki eski sürüm yenilensin.
-const VERSION = 'gymtakip-v45';
+const VERSION = 'gymtakip-v46';
+const STORE = new URL(self.location.href).searchParams.has('store'); // mağaza sürümü: fotoğraflar önbelleğe alınmaz
 const MEDIA = 'gym-media-v1';
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './exercises.js', './art.js', './util.js', './icons.js', './core.js', './nutrition.js', './bodymap.js', './figure.js', './sports.js', './foods.js',
+  './', './index.html', './styles.css', './app.js', './config.js', './privacy.html', './exercises.js', './art.js', './util.js', './icons.js', './core.js', './nutrition.js', './bodymap.js', './figure.js', './sports.js', './foods.js',
   './figure3d.js', './gymfigs.js', './coach.js', './backup.js', './vendor/three/three.module.min.js', './vendor/three/GLTFLoader.js', './vendor/three/BufferGeometryUtils.js',
   './models/athlete.gltf', './models/athlete.bin', './models/athlete_normal.jpg',
   './fonts/outfit-latin.woff2', './fonts/outfit-latin-ext.woff2',
@@ -18,8 +19,9 @@ self.addEventListener('install', e => {
     const c = await caches.open(VERSION);
     await c.addAll(SHELL);
     const olds = (await caches.keys()).filter(k => k !== VERSION && !k.startsWith('gym-media'));
-    for (let i = 0; i < IMAGES.length; i += 12) {
-      await Promise.all(IMAGES.slice(i, i + 12).map(async u => {
+    const list = STORE ? IMAGES.filter(u => !u.startsWith('./img/')) : IMAGES;
+    for (let i = 0; i < list.length; i += 12) {
+      await Promise.all(list.slice(i, i + 12).map(async u => {
         for (const k of olds) {
           const hit = await (await caches.open(k)).match(u);
           if (hit) return c.put(u, hit);

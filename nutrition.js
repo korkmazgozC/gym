@@ -1,3 +1,4 @@
+import { STORE } from './config.js';
 // Beslenme: yiyecek değerleri ve günlük örnek menü oluşturucu.
 // Değerler yaklaşık ortalamalardır (USDA / TürKomp benzeri kaynaklardaki tipik değerler); diyetisyen planı yerine geçmez.
 
@@ -122,7 +123,7 @@ function describe(items) {
 
 // Sağlık durumları: menüden çıkarılan yiyecekler ve öneriler.
 // Genel beslenme önerileridir; tıbbi tedavi ve doktor/diyetisyen önerisi yerine geçmez.
-export const HEALTH = [
+const HEALTH_ALL = [
   { id: 'diabetes', name: 'Diyabet / insülin direnci', avoid: ['honey', 'banana', 'potato', 'rice'], lowCarb: true,
     tips: [
       'Karbonhidratı öğünlere eşit dağıt; menüde her öğünün karbonhidratı ayrıca yazıyor. Günlük karbonhidrat hedefin enerjinin en fazla %40\'ı olacak şekilde ayarlandı.',
@@ -182,6 +183,7 @@ export const HEALTH = [
     ],
     train: 'Egzersize başlamadan önce doktoruna danış. İlk üç aydan sonra uzun süre sırtüstü yatarak yapılan hareketlerden ve karna baskıdan kaçın; nefesin kesilecek kadar zorlanma.' },
 ];
+export const HEALTH = STORE ? [] : HEALTH_ALL; // mağaza sürümünde kapalı (config.js)
 export const HEALTH_BY_ID = Object.fromEntries(HEALTH.map(h => [h.id, h]));
 
 // Beslenme tercihleri: diet 'omni' (her şey) | 'pesco' (et yok, balık var) | 'veg' (et ve balık yok), avoid: yenmeyen yiyecekler

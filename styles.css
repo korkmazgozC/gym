@@ -1441,3 +1441,5 @@ body.focus #rest { bottom: calc(var(--bottom) + 14px); }
 
 /* 3D sekmesi de çizimlerle aynı sahnede */
 .fig-card.gym3d { background: var(--stage); }
+.pl-noimg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--accent); background: radial-gradient(circle at 50% 45%, var(--accent-soft), transparent 60%); }
+.pl-noimg svg { width: 72px; height: 72px; }

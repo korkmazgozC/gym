@@ -139,3 +139,7 @@ python -m http.server 8765
 - **Yazı tipi** (`fonts/`): [Outfit](https://github.com/Outfitio/Outfit-Fonts) — SIL Open Font License 1.1.
 - **3D görüntüleme** (`vendor/three/`): [three.js](https://threejs.org) — MIT.
 - **Barkod okuyucu** (`vendor/`): [barcode-detector](https://github.com/Sec-ant/barcode-detector) ve zxing-wasm — MIT; ZXing-C++ — Apache 2.0.
+
+## Mağaza sürümü
+
+Adres `?store` ile açıldığında (ör. `https://korkmazgozc.github.io/gym/?store`) uygulama mağaza modunda çalışır ([config.js](config.js)): free-exercise-db fotoğrafları gösterilmez ve önbelleğe alınmaz, sağlık durumuna göre menü uyarlaması kapalıdır. Android paketi [manifest-store.webmanifest](manifest-store.webmanifest) ile bu adresten açılır. Gizlilik politikası: [privacy.html](privacy.html). Vücut haritası çiziminin MIT lisans metni: [vendor/body-highlighter/LICENSE](vendor/body-highlighter/LICENSE).

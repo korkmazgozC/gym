@@ -10,6 +10,7 @@ import { icon } from './icons.js';
 import * as C from './core.js';
 import { normalize, working, groupByDay, fmtSet, setScore, bestSet, SPLITS, splitKey, scheme, schemeText, nextDay, progress, lastSession, sessionItems, sessionState, workoutRecord } from './core.js';
 import * as BK from './backup.js';
+import { STORE } from './config.js';
 import { SPORTS, TENNIS_TYPES, SURFACES, INTENSITY, STROKES, TENNIS_PROGRAMS, ROUTINE_MOVES, ROUTINES, PFOCUS, PILATES, PILATES_BY_ID, PILATES_SESSIONS } from './sports.js';
 
 // ═════════════════════════ Yardımcılar
@@ -40,6 +41,7 @@ function getEx(id) {
   return c ? { ...c, custom: true } : null;
 }
 const artOf = ex => ex?.art || (ex?.animFrom && EX_BY_ID[ex.animFrom]?.art) || null;
+if (STORE) for (const e of EXERCISES) delete e.img;
 const animOf = ex => (ex?.img ? ex : ex?.animFrom ? EX_BY_ID[ex.animFrom] || null : null);
 const isPR = (ex, s) => C.isPR(ex, s, setsOf(ex.id));
 const setsOf = exId => db.sets.filter(s => s.exId === exId);
@@ -1798,7 +1800,7 @@ function routineCard(r) {
   return `<div class="card prog-card" style="margin-bottom:10px">
     <div class="row"><div class="grow"><div class="card-title">${esc(r.name)}</div><div class="faint small">~${Math.round(sec / 60 + r.items.length * 0.08)} dk · ${r.items.length} hareket</div></div></div>
     <div class="muted small" style="margin-top:8px">${esc(r.desc)}</div>
-    <div class="ex-strip" style="margin-top:12px">${moves.slice(0, 6).map(mv => mv.img ? `<div class="thumb"><img src="${mv.img[1]}" alt="" loading="lazy"></div>` : `<div class="thumb fig-thumb">${figureThumb(STROKES.find(s => s.id === mv.fig).fig)}</div>`).join('')}</div>
+    <div class="ex-strip" style="margin-top:12px">${moves.slice(0, 6).map(mv => mv.img ? `<div class="thumb"><img src="${mv.img[1]}" alt="" loading="lazy"></div>` : mv.fig ? `<div class="thumb fig-thumb">${figureThumb(STROKES.find(s => s.id === mv.fig).fig)}</div>` : `<div class="thumb fig-thumb" style="display:grid;place-items:center;color:var(--accent)">${icon('run')}</div>`).join('')}</div>
     <a class="btn" href="#/player/routine/${r.id}" style="margin-top:12px">${icon('play')} Rutini başlat</a></div>`;
 }
 
@@ -2024,6 +2026,7 @@ function renderPlayer(kind, id) {
     stopMedia();
     const box = $p('#pl-media');
     if (step.fig) { stopMedia = mountFigure(box, step.fig); return; }
+    if (!step.img) { box.innerHTML = `<div class="pl-noimg">${icon('run')}</div>`; stopMedia = () => {}; return; }
     box.innerHTML = `<div class="pl-photos"><img src="${step.img[0]}" class="on" alt=""><img src="${step.img[1]}" alt=""></div>`;
     const imgs = $$('img', box); let k = 0;
     const t = setInterval(() => { k ^= 1; imgs.forEach((im, n) => im.classList.toggle('on', n === k)); }, 1300);
@@ -3414,7 +3417,7 @@ function renderNutrition() {
     <div class="sec"><h2>Bugünün menüsü</h2>${noMenu ? '' : '<button id="menu-shuffle">Yenile</button>'}</div>
     <div class="list" style="margin-bottom:12px"><button class="link-row" id="menu-prefs" style="width:100%;text-align:left">
       <div class="ic" style="background:var(--accent-soft);color:var(--accent)">${icon('user')}</div>
-      <div class="grow"><div style="font-weight:600">Beslenme tercihlerin ve sağlık durumun</div><div class="faint small">${esc(prefText)}</div></div>${icon('chev', 'chev')}</button></div>
+      <div class="grow"><div style="font-weight:600">Beslenme tercihlerin${HEALTH.length ? ' ve sağlık durumun' : ''}</div><div class="faint small">${esc(prefText)}</div></div>${icon('chev', 'chev')}</button></div>
     ${noMenu ? `<div class="card health-warn"><b>${icon('shield')} Örnek menü gösterilmiyor</b><p>${esc(noMenu.name)} için beslenme planı hastalığın evresine göre kişiye özel hazırlanmalı. Günlük hedeflerin ve genel öneriler aşağıda; menünü doktorun veya diyetisyeninle planla.</p></div>` : ''}
     ${(noMenu ? [] : menu.meals).map(ml => {
       const eaten = !!md.eaten[ml.id];
@@ -3502,8 +3505,8 @@ function prefsSheet(after) {
   const names = Object.entries(FOODS).filter(([k]) => k !== 'oil').sort((a, b) => a[1].n.localeCompare(b[1].n, 'tr'));
   const { el, close } = openSheet(`
     <div class="sheet-title">Beslenme tercihlerin</div>
-    <div class="card-label" style="margin:0 4px 4px">Sağlık durumun</div>
-    <div class="faint small" style="margin:0 4px 10px">Varsa seç; menü, kalori ve protein hedefi buna göre uyarlanır.</div>
+    <div ${HEALTH.length ? '' : 'hidden'}><div class="card-label" style="margin:0 4px 4px">Sağlık durumun</div>
+    <div class="faint small" style="margin:0 4px 10px">Varsa seç; menü, kalori ve protein hedefi buna göre uyarlanır.</div></div>
     <div id="pf-health" style="display:flex;flex-wrap:wrap;gap:8px">${HEALTH.map(h => `<button class="chip ${health.has(h.id) ? 'on' : ''}" data-k="${h.id}">${esc(h.name)}</button>`).join('')}</div>
     <div class="card-label" style="margin:18px 4px 8px">Beslenme şekli</div>
     <div class="opt-grid" id="pf-diet" style="grid-template-columns:1fr">${DIETS.map(([k, n]) => `<button class="opt ${k === diet ? 'on' : ''}" data-k="${k}">${n}</button>`).join('')}</div>
@@ -3563,7 +3566,7 @@ function renderCredits() {
     <div class="card">
       ${row('Egzersiz videoları', `${videoCount()} video, ${EXERCISES.filter(e => e.videos).length} hareket. Yazar: Goulart, ${L('https://wger.de', 'wger.de')}. Lisans: ${L('https://creativecommons.org/licenses/by-sa/4.0/deed.tr', 'CC BY-SA 4.0')}. Değişiklikler: 12 saniyeye kısaltıldı, 540p H.264'e dönüştürüldü, kapak görseli eklendi. Değiştirilmiş videolar da aynı lisansla paylaşılır.`)}
       ${row('Hareket çizimleri', `${EXERCISES.filter(e => e.art).length} hareket. Exercise data by RepDB (${L('https://repdb.co', 'repdb.co')}). Ücretsiz sürüm, uygulama içi kullanım lisansı.`)}
-      ${row('Egzersiz ve esneme fotoğrafları', `${L('https://github.com/yuhonas/free-exercise-db', 'free-exercise-db')} (yuhonas). Lisans: ${L('https://unlicense.org', 'Unlicense')} (kamu malı). 720 piksele küçültüldü.`)}
+      ${STORE ? '' : row('Egzersiz ve esneme fotoğrafları', `${L('https://github.com/yuhonas/free-exercise-db', 'free-exercise-db')} (yuhonas). Lisans: ${L('https://unlicense.org', 'Unlicense')} (kamu malı). 720 piksele küçültüldü.`)}
       ${row('Tenis ve pilates çizimleri', 'Bu uygulama için çizildi (tenis vuruşları, pilates hareketleri, reformer).')}
       ${row('Vücut haritası (kas çizimi)', `${L('https://github.com/HichamELBSI/react-native-body-highlighter', 'react-native-body-highlighter')} · © 2022 ELABBASSI Hicham. Lisans: MIT.`)}
       ${row('3D insan modeli', `${L('https://quaternius.com', 'Quaternius')} · Universal Base Characters. Lisans: ${L('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0')} (kamu malı). Hareket pozları ve kas vurguları bu uygulama için hazırlandı.`)}
@@ -3574,7 +3577,9 @@ function renderCredits() {
       ${row('Barkod okuyucu', `${L('https://github.com/Sec-ant/barcode-detector', 'barcode-detector')} ve zxing-wasm (MIT), ZXing-C++ (Apache 2.0).`)}
       ${row('Hesaplamalar', 'Bazal metabolizma: Mifflin-St Jeor. Yakılan kalori: MET değerleri (Compendium of Physical Activities). Tahmini maksimum: Epley formülü. Yağ oranı: Deurenberg tahmini.')}
     </div>
-    <div class="faint small" style="text-align:center;margin-top:14px;line-height:1.5">Bu uygulama ücretsizdir ve kişisel kullanım içindir.<br>Tüm verilerin yalnızca senin telefonunda saklanır.</div>`;
+    <div class="card" style="margin-top:12px"><div class="credit-row"><b>Sağlık uyarısı</b><p>Gym Takip tıbbi bir cihaz değildir; hastalık teşhis etmez, tedavi etmez, iyileştirmez ve önlemez. İçerik genel bilgi amaçlıdır. Yeni bir antrenman veya beslenme düzenine başlamadan önce, özellikle bir sağlık sorunun varsa, doktoruna danış.</p></div>
+      <div class="credit-row"><b>Gizlilik</b><p>Hesap yok, sunucu yok, reklam ve izleme yok. Tüm verilerin yalnızca bu cihazda saklanır. ${L('privacy.html', 'Gizlilik politikası')}</p></div></div>
+    <div class="faint small" style="text-align:center;margin-top:14px;line-height:1.5">Bu uygulama ücretsizdir.<br>Tüm verilerin yalnızca senin telefonunda saklanır.</div>`;
 }
 
 // ═════════════════════════ Ayarlar
@@ -3695,7 +3700,7 @@ function renderWelcome(step = '0') {
         <div class="in-box"><label>Boy · cm</label><input id="ob-h" inputmode="numeric" placeholder="—" value="${ob.height ?? ''}"></div></div>
       <div class="in-row"><div class="in-box"><label>Kilo · kg</label><input id="ob-w" inputmode="decimal" placeholder="—" value="${ob.weight ? fmtN(ob.weight) : ''}"></div>
         <div class="in-box" style="opacity:.0"></div></div>
-      <div class="card-label" style="margin:18px 2px 8px">Sağlık durumun (varsa)</div>
+      <div class="card-label" style="margin:18px 2px 8px" ${HEALTH.length ? '' : 'hidden'}>Sağlık durumun (varsa)</div>
       <div id="ob-health" style="display:flex;flex-wrap:wrap;gap:8px">${HEALTH.map(h => `<button class="chip ${(ob.health || []).includes(h.id) ? 'on' : ''}" data-k="${h.id}">${esc(h.name)}</button>`).join('')}</div>
       <div class="faint small" style="margin-top:12px">Bilgilerin sadece bu telefonda saklanır.</div>`;
     foot = `<button class="btn" id="ob-next">${sp === 'gym' ? 'Programımı hazırla' : 'Devam'}</button>`;
@@ -4046,5 +4051,5 @@ route();
 setTimeout(() => { offerRecovery().catch(() => {}); autoSnapshot(); }, 2500);
 document.addEventListener('visibilitychange', () => { if (document.hidden) autoSnapshot(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register(STORE ? 'sw.js?store' : 'sw.js').catch(() => {});
 }

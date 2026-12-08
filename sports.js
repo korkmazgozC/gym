@@ -1,3 +1,4 @@
+import { STORE } from './config.js';
 // Tenis ve pilates içerikleri: vuruş teknikleri, kondisyon programları, rutinler, pilates hareketleri ve seanslar.
 // Hareket çizimleri figure.js ile oynatılır (pozlar: açı derece, 0 sağ, 90 aşağı, 180 sol, 270 yukarı).
 
@@ -197,6 +198,7 @@ export const ROUTINE_MOVES = {
   lateral: { name: 'Yan gövde esnetme', img: ph('lateral'), cue: 'Kolunu başının üstünden karşı tarafa uzat.' },
   'upper-back': { name: 'Üst sırt esnetme', img: ph('upper-back'), cue: 'Ellerini kenetle, kollarını öne it ve sırtını yuvarla.' },
 };
+if (STORE) for (const m of Object.values(ROUTINE_MOVES)) delete m.img;
 
 // Rehberli rutinler: { m: hareket, sec: süre, sides: iki taraf için ayrı ayrı }
 export const ROUTINES = [
